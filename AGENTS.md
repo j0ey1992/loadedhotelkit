@@ -11,6 +11,16 @@ Somebody here wants to make something for Loaded Hotel: a game, a room, a charac
 - Get a first version they can play or see quickly, tell them it is a first version, then improve it with them. Ask "What would you change?" until they say they are happy.
 - When they are happy: check everything (see Finish), then say "Press Send to the hotel in the live window." Only they send it. Never send, upload or sign in for them.
 
+## In the cloud
+
+If the variable `CLAUDE_CODE_REMOTE` is `true` (they opened this from the hotel's page), you work on a computer in the cloud. Then this replaces what is said about the live window:
+
+- They watch on the hotel's page in their other tab. It shows the newest version that is **pushed to GitHub**, so a version exists for them only once you commit and push it to your own branch. Say "Look at the hotel's page", never "the live window", and do not start `start/live.mjs`.
+- Push the first version they can play as early as you can, with the plain layout and the ready-made pieces, before any modelling or painting. Then push after every step they can see. Run `node sdk/loaded.mjs test` before each push, and never push something that fails it.
+- Push `world.json`, `game.js` and `assets/` always; `source/` and `room/` too, so the work can go on later. Keep it all on one branch. No pull request, no merging, no questions about branches: they do not know what those are.
+- Start `loaded.py start` in the background at once: it fetches Blender while you make the first version.
+- When they are happy, push, and say "Press Send to the hotel on the hotel's page."
+
 ## What are we making?
 
 | They want | Work in | Follow |

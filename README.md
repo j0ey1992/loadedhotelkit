@@ -4,7 +4,11 @@ A game, a room, a character or a piece of furniture. You say what you want, Clau
 
 ![A room made with this kit](plugins/loaded-creator/skills/furniture/look/room.jpg)
 
-## Three steps
+## Easiest: nothing to download
+
+The hotel's page opens Claude with everything filled in, and Claude builds in its own cloud. You need a paid Claude plan and a free GitHub account. This opens together with sending.
+
+## On your own computer: three steps
 
 1. **Open it.** Download this project (green *Code* button, then *Download ZIP*), unzip it, and double-click **Start here** (on a Mac: *Start here.command*). It sets everything up and asks you to sign in to your own Claude or ChatGPT. You need a paid Claude plan, or ChatGPT.
 2. **Say what you want.** For example: *A game where I catch glowing moths in a greenhouse.* A window opens and shows it. Play it, then say what to change.
