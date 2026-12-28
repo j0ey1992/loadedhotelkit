@@ -2,11 +2,11 @@
 
 A game, a room, a character or a piece of furniture. You say what you want, Claude or ChatGPT builds it on your computer, and you watch it grow. You need no coding, and nothing to install yourself.
 
-![A room made with this kit](plugins/loaded-creator/skills/furniture/look/room.jpg)
+![Stormhaven, a harbour town made with this kit](https://loadedhotel.com/homepage/loaded/made/harbour.webp)
 
 ## Easiest: nothing to download
 
-The hotel's page opens Claude with everything filled in, and Claude builds in its own cloud. You need a paid Claude plan and a free GitHub account. This opens together with sending.
+Start on [loadedhotel.com/studio](https://loadedhotel.com/studio). The page opens Claude with everything filled in, and Claude builds in its own cloud. You need a paid Claude plan and a free GitHub account.
 
 ## On your own computer: three steps
 
@@ -14,7 +14,7 @@ The hotel's page opens Claude with everything filled in, and Claude builds in it
 2. **Say what you want.** For example: *A game where I catch glowing moths in a greenhouse.* A window opens and shows it. Play it, then say what to change.
 3. **Press Send to the hotel** in that window, once you are happy. We look at everything by hand. The answer comes on the same page.
 
-> **Early version.** Building and playing work now. Sending opens soon, so keep your folder until then.
+> **Open now: games and rooms.** Characters, clothes and furniture can be made already. Sending those opens later, so keep your folder until then.
 
 **Your computer warns you?** That happens with files from the internet that are new to it. Windows: *More info*, then *Run anyway*. Mac: *System Settings*, *Privacy & Security*, *Open Anyway*. On Linux run `bash start/begin.sh`.
 
