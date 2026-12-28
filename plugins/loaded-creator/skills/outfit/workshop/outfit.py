@@ -1,6 +1,7 @@
 """The fitting room: puts an outfit on the hotel's real character, looks at it from all sides and in every move, and packs it.
 
   python loaded.py run <this file> new <name>           a new outfit in outfits/<name>, started from the example
+  python loaded.py run <this file> new <name> night-owl a whole character of your own, started from that example
   python loaded.py run <this file> draft <name>         front and back, seconds
   python loaded.py run <this file> show <name>          eight sides, and walking, sitting, waving and dancing, beside the hotel's own clothes
   python loaded.py run <this file> pack <name>          checks everything and writes send/<name>.zip
@@ -15,8 +16,8 @@ sys.path.append(os.path.join(H,'..','..','furniture','workshop'))
 from progress import keep
 BODY=os.path.join(H,'..','body');ALWAYS=('Face','Ears','Muzzle','Nose','Chin','Mouth','Calm L','Calm brow L','Calm R','Calm brow R','Hands','Crown','Side locks','Chin locks','Nape','Crest')
 # What the hotel lets each kind hide. The same list stands in the hotel's own check.
-MAY={'top':['Resort jacket','Torso','Upper arms','Forearms','Cuffs','Neck','Belt'],'bottoms':['Palm shorts','Belt','Legs','Ankles'],'shoes':['Court trainers','Paws','Ankles'],'hat':[],'accessory':['Prism shades']}
-OWN={'top':('Resort jacket','Torso','Upper arms','Forearms','Cuffs'),'bottoms':('Palm shorts','Belt','Legs','Ankles'),'shoes':('Court trainers',),'hat':(),'accessory':('Prism shades',)}
+MAY={'top':['Resort jacket','Torso','Upper arms','Forearms','Cuffs','Neck','Belt'],'bottoms':['Palm shorts','Belt','Legs','Ankles'],'shoes':['Court trainers','Paws','Ankles'],'hat':[],'accessory':['Prism shades'],'body':[]}
+OWN={'top':('Resort jacket','Torso','Upper arms','Forearms','Cuffs'),'bottoms':('Palm shorts','Belt','Legs','Ankles'),'shoes':('Court trainers',),'hat':(),'accessory':('Prism shades',),'body':()}
 POSES=[('Walk',.25),('Walk',.75),('Sit',.5),('Wave',.3),('Dance',.3),('Dance',.7)]
 stop=lambda t:sys.exit('STOP: '+t)
 def load(d,p):
@@ -36,7 +37,7 @@ def load(d,p):
         o=body.get(n)
         if o and p.get('slot')!='bottoms':
             for v in o.data.vertices:c=v.co;t=f(c.x,c.z);v.co=(c.x*(1-(.29 if n=='Torso' else .28)*t),c.y*(1-(.16 if n=='Torso' else .14)*t),c.z-(0 if n=='Torso' else .016*t))
-    k=tailor.Tailor(arm,body);k.folder=d;return k,A
+    k=tailor.Tailor(arm,body);k.folder=d;k.whole=p.get('slot')=='body';return k,A
 def dress(d,p,along=False):
     k,A=load(d,p);sys.path.insert(0,d);s=importlib.util.spec_from_file_location('design',os.path.join(d,'design.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m);m.make(k);k.shade();k.fit();hides=set(p.get('hides',OWN[p['slot']]))
     if along:  # other pieces of the same set, only to look at them together
@@ -45,7 +46,8 @@ def dress(d,p,along=False):
             e=os.path.abspath(os.path.join('outfits',n));q=json.load(open(os.path.join(e,'outfit.json')));sys.path.insert(0,e);sys.modules.pop('design',None);s=importlib.util.spec_from_file_location('design',os.path.join(e,'design.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
             k.made=[];k.folder=e;m.make(k);k.shade();k.fit();mine+=k.made;hides|=set(q.get('hides',OWN[q['slot']]))
         k.made=mine;k.folder=d
-    k.top=p['slot']=='top';k.wear=[n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck'] if n in k.body and n not in hides and not(p['slot']!='accessory' and n=='Upper arms')]
+    lion=[n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck'] if n in k.body and n!='Upper arms'];k.lion=lion
+    k.top=p['slot']=='top';k.wear=[] if k.whole else [n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck'] if n in k.body and n not in hides and not(p['slot']!='accessory' and n=='Upper arms')]
     return k,A
 def pose(k,A,name,t):
     a=k.arm
@@ -79,6 +81,7 @@ def shot(cam,turn,f,size,n):
 def visible(k,own):
     all_=set(k.wear)|(own or set())
     if own is not None and not getattr(k,'top',False):all_|={x for v in OWN.values() for x in v}-{'Neck','Paws','Ankles'}
+    if k.whole and own is not None:all_=set(k.lion)|{'Upper arms'}
     for n,o in k.body.items():o.hide_render=n not in all_
     for o in k.made:o.hide_render=own is not None
 def through(k,A,p):
@@ -103,11 +106,12 @@ def sheet(rows,f,size):
     for y,r in enumerate(rows):
         for x,(g,t) in enumerate(r):i=Image.open(g).convert('RGBA');o.paste(i,(x*size,y*(size+22)),i);q.text((x*size+8,y*(size+22)+size+4),t,fill='#ffffff')
     o.save(f)
-def main(what,name):
+def main(what,name,like='porter'):
+    if like not in('porter','night-owl'):stop('start from porter (clothes) or night-owl (a character of your own)')
     d=os.path.join('outfits',name);out=os.path.join(d,'out');raw=os.path.join(out,'raw')
     if what=='new':
         if os.path.exists(d):stop(d+' already exists')
-        shutil.copytree(os.path.join(H,'..','examples','porter'),d,ignore=shutil.ignore_patterns('out','__pycache__'));p=json.load(open(os.path.join(d,'outfit.json')));p.update(id=name,name=name.replace('-',' ').title(),own_work=False);json.dump(p,open(os.path.join(d,'outfit.json'),'w'),indent=1);print('Made',d,'from the example. Make it your own.');return
+        shutil.copytree(os.path.join(H,'..','examples',like),d,ignore=shutil.ignore_patterns('out','__pycache__'));p=json.load(open(os.path.join(d,'outfit.json')));p.update(id=name,name=name.replace('-',' ').title(),own_work=False);json.dump(p,open(os.path.join(d,'outfit.json'),'w'),indent=1);print('Made',d,'from the example. Make it your own.');return
     if not os.path.isdir(d):stop('there is no '+d)
     p=json.load(open(os.path.join(d,'outfit.json')));os.makedirs(raw,exist_ok=True)
     if p.get('slot') not in OWN:stop('slot has to be one of '+', '.join(OWN))
@@ -120,6 +124,12 @@ def main(what,name):
         sheet([r],os.path.join(out,'draft.png'),620);keep(name,'outfit',p['name'],os.path.join(out,'draft.png'));print('LOOK AT',os.path.abspath(os.path.join(out,'draft.png')));return
     tris=sum(len(f.vertices)-2 for o in k.made[:getattr(k,'own',None)] for f in o.data.polygons);bad=[]
     if tris>120000:bad.append(f'{tris} triangles; 120000 is the most. Use a coarser form (fine=.011) or fewer sides')
+    if k.whole:
+        q=[v.co for o in k.made for v in o.data.vertices];hi=max(v.z for v in q);lo=min(v.z for v in q);wide=max(abs(v.y) for v in q)
+        print(f'{hi:.2f} high, {wide*2:.2f} wide, feet at {lo:.3f}')
+        if not .95<=hi<=1.5:bad.append('a character is between .95 and 1.5 high; the Lion is 1.2')
+        if abs(lo)>.02:bad.append(f'the feet stand at z {lo:.3f}; they belong on 0')
+        if wide>.62:bad.append('it is too wide for one tile: keep it within .62 on each side')
     for part,n,name2 in through(k,A,p):
         print(f'{n} through the cloth in {name2}: {part*100:.1f}%')
         if part>.05:bad.append(f'{n} comes through the cloth in {name2}. Put more room under it (out=) or hide {n} in outfit.json')
@@ -160,5 +170,5 @@ def main(what,name):
         print(f'Ready: {os.path.abspath(z)} ({n//1024} KB, {tris} triangles). Send it at https://loadedhotel.com/creators/send')
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
-    if len(a)!=2 or a[0] not in('new','draft','show','pack') or not a[1].replace('-','').isalnum():stop(__doc__)
+    if len(a) not in(2,3 if a[:1]==['new'] else 2) or a[0] not in('new','draft','show','pack') or not a[1].replace('-','').isalnum():stop(__doc__)
     main(*a)

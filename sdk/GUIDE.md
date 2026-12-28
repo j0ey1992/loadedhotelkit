@@ -35,11 +35,11 @@ Templates include `workshop`, `character`, `furniture`, `club`, `lounge`, `sprin
 
 ## World format
 
-Use the generated world as the complete example. The format is `loaded-studio/1`. The title has up to 64 characters, description 240 and slug 48 lowercase letters, digits and single separating hyphens, starting with a letter. The editable floor is an array of 5–32 strings in `rows`. Each row has the same width, 5–32 characters. A digit is a floor level. Use `x` for air. Include at least 12 tiles. X grows down-right, Y down-left, height up. One tile projects to 64 × 32 pixels and each level rises 32 pixels. Cardinal neighbours with up to one level of difference connect.
+Use the generated world as the complete example. The format is `loaded-studio/1`. The title has up to 64 characters, description 240 and slug 48 lowercase letters, digits and single separating hyphens, starting with a letter. The editable floor is an array of 5–64 strings in `rows`. Each row has the same width, 5–64 characters. A digit is a floor level. Use `x` for air. Include at least 12 tiles. X grows down-right, Y down-left, height up. One tile projects to 64 × 32 pixels and each level rises 32 pixels. Cardinal neighbours with up to one level of difference connect.
 
 Choose `midnight`, `sunset`, `honey` or `coast` for palette. Pick `panel`, `marble`, `plank`, `grid`, `checker` or `stone` for surface. Set skyline true or false. `shell` names the painted walls and floor (`assets/room.glb`), which replace palette, surface and skyline. Set seconds between 15 and 900 and crystal points between 1 and 1000. In `room` there is no time limit. In `sprint` reach any finish for 100 points. In `collect` take each crystal once. The `custom` mode uses JavaScript to decide the outcome. A hazard resets position to the last checkpoint or spawn.
 
-Each of the 160 possible objects needs a unique lowercase id, kind, display name, integer x and y, and rot of 0, 2, 4 or 6. The position is the minimum X and Y of its footprint. Rotation 2 or 6 swaps width and depth. A piece needs clear level tiles. Leave space to reach seats. Lights can use `on`. Keep exactly one spawn. For a native draft keep it on an edge with a free tile just inside. The native game compiler supports up to 32 crystals and 8 checkpoints.
+Each of the 320 possible objects needs a unique lowercase id, kind, display name, integer x and y, and rot of 0, 2, 4 or 6. The position is the minimum X and Y of its footprint. Rotation 2 or 6 swaps width and depth. A piece needs clear level tiles. Leave space to reach seats. Lights can use `on`. Keep exactly one spawn. For a native draft keep it on an edge with a free tile just inside. The native game compiler supports up to 32 crystals and 8 checkpoints.
 
 To change only part of a world, put fields and optional ordered edits in changes.json. All edits apply together. Use `place`, `move`, `rotate`, `remove`, `spawn`, `paint` or `clear`. Clear keeps the spawn. Paint uses level -1 to remove a tile. Move, rotate and remove refer to an existing ID.
 
@@ -116,6 +116,12 @@ Loaded.on("tick",({dt})=>{                            // about sixty times a sec
 Keep positions in your own variables and send them with `move`. Use the timed form for anything that is only for show: a falling lamp, a jumping word, a door. `Loaded.camera({follow:"sled",near:2})` rides along. `Loaded.player({hidden:true})` takes the player away while they are a sled, a car or a ball, and `Loaded.player({x,y,z,dir})` carries them. `Loaded.show("big","3")` puts a large word in the middle, `Loaded.sound` plays one of the built-in sounds. A `spark` with a short `life` is a particle. The names and limits are in sdk/loaded.d.ts.
 
 Every handler has about ten milliseconds. Compare each pair of moving things yourself: with fewer than a hundred that is easily fast enough.
+
+**What the player sees.** A room that is too large for the screen does not shrink: the camera walks along with the player, at the size people have in the hotel. That is nearly always so on a phone. Anything they must see or press has to be near them, or on screen with `Loaded.show` and `Loaded.control`, or you move the camera there. `"view":"whole"` on the world keeps the whole room in the picture instead; choose it only for a small board where everything matters at once.
+
+**Keys on the screen.** `Loaded.buttons([{id:"left",text:"◀",side:"left"},{id:"right",text:"▶",side:"left"},{id:"jump",text:"Jump",side:"right"}])` puts large keys at the bottom, on phones and computers. `Loaded.on("button",({id,down})=>…)` hears them. Use the same function for the key and for the keyboard, so both always do the same. Everything that needs the keyboard needs these too.
+
+**Remembering.** `Loaded.save({level:3,coins:120})` keeps up to 8000 letters for the person who plays; `Loaded.saved()` gives it back the next time, or null. With this a game can go on for days: levels, a collection, a house that grows. Check what comes back, because an older version of your game may have saved it. When a round ends the hotel shows the best scores of the week by itself, so give points that say something about how well somebody played.
 
 ### The hotel's own people
 

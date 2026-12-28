@@ -27,6 +27,8 @@ interface StudioEvents {
   arrived:{id:string}
   /** Only after Loaded.control({pointer:true}). x and y: the spot on the floor, between tiles too. sx and sy: on the screen, -1 to 1. */
   press:Touch; drag:Touch; release:Touch
+  /** A key made with Loaded.buttons was pressed (down) or let go. */
+  button:{id:string;down:boolean}
 }
 declare const Loaded:{
   on<K extends keyof StudioEvents>(event:K,callback:(value:StudioEvents[K])=>void):()=>void
@@ -55,5 +57,11 @@ declare const Loaded:{
   control(how:{walk?:boolean;pointer?:boolean}):void
   /** Text on the screen: a large word in the middle, or a small one at a side. Empty text takes it away. */
   show(where:'big'|'left'|'right'|'low',text?:string):void
+  /** Up to six large keys at the bottom of the screen, for thumbs and the mouse. An empty list takes them away. text: a sign such as ◀ ▲ ● or a short word. */
+  buttons(list:{id:string;text:string;name?:string;side?:'left'|'right'}[]):void
+  /** Remembers this for the person who plays, until the next time: up to 8000 letters as JSON. The last one counts. */
+  save(value:unknown):boolean
+  /** What was saved the last time, or null. */
+  saved():any
   sound(what:Sound,pitch?:number,loud?:number):void
 }
