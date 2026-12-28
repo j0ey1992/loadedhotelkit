@@ -6,6 +6,9 @@ x is forward, y is to his left, z is up. He is 1.2 high. k.zones() prints where 
   form=k.form(out=.014)                     one smooth skin around the body, `out` away from it: the cloth to cut from
   shirt=k.cut(form,lambda p,z,t:z in('chest','belly') or z=='upperarm' and t<.7, mat, thick=.008)
                                             keeps the part where the test is true. z is the zone, t runs 0 to 1 along it
+  k.skirt(form,z1,z0,mat,flare=.4)          a skirt or the tails of a coat, from z1 down to z0, all round both legs. Cloth cut from
+                                            the form below the hips splits like trousers, so use this. open=.5 leaves it open in front,
+                                            waves=(7,.1) gives folds, thick= and out= as in cut. Hem, seams and buttons work on it too
   k.hem(shirt,mat,r=.008,where=lambda p:..) a rolled edge along the open sides
   k.seam(shirt,[(x,y,z),(x,y,z)],mat)       a stitched line or piping that follows the cloth: pockets, panels, stripes (r=thickness)
   k.patch(shirt,(x,y,z),(w,h),mat)          a flap, pocket or badge that bends with the cloth
@@ -25,6 +28,7 @@ For a character of your own (slot "body") there is no Lion under it. You shape t
 import bpy,bmesh,json,os,math
 from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 BONES={'pelvis':('Hips','Spine'),'belly':('Spine','Spine2'),'chest':('Spine2','Neck'),'neck':('Neck','Head'),'head':('Head',None),
  'shoulder':('RightShoulder','RightArm'),'upperarm':('RightArm','RightForeArm'),'forearm':('RightForeArm','RightHand'),'hand':('RightHand',None),
  'thigh':('RightUpLeg','RightLeg'),'shin':('RightLeg','RightFoot'),'foot':('RightFoot','RightToeBase')}
@@ -34,19 +38,29 @@ def lin(h):
     h=h.lstrip('#');f=lambda c:c/12.92 if c<=.04045 else((c+.055)/1.055)**2.4;return tuple(f(int(h[i:i+2],16)/255) for i in(0,2,4))
 class Tailor:
     def __init__(k,arm,body):
-        k.arm=arm;k.body=body;k.made=[];k.hard={};k.whole=False;k.at={b.name.replace('mixamorig',''):b.head_local.copy() for b in arm.data.bones};k.n=0
+        k.arm=arm;k.body=body;k.made=[];k.hard={};k.whole=False;k.solid=True;k.at={b.name.replace('mixamorig',''):b.head_local.copy() for b in arm.data.bones};k.n=0
         k.lines={}
         for z,(a,b) in BONES.items():
             s=k.at[a];e=k.at[b] if b else s+(Vector((0,0,.2)) if z=='head' else (k.at[a]-k.at['RightForeArm']).normalized()*.1);k.lines[z]=(s,e)
     def zones(k):
         for z,(a,b) in k.lines.items():print(f'  {z:9} from {tuple(round(v,3) for v in a)} to {tuple(round(v,3) for v in b)}   (right side; the left is the same with y the other way)')
-    def zone(k,p):
+    def zone(k,p,arm=None):
         """The zone of a point and how far along it, 0 at the body end."""
-        q=Vector((p.x,-abs(p.y),p.z));best=None
+        q=Vector((p.x,-abs(p.y),p.z));best=None;arm=None if k.solid else k._onarm(p) if arm is None else bool(arm)
         for z,(a,b) in k.lines.items():
+            if arm is not None and arm!=(z in('upperarm','forearm','hand')):continue
             d=b-a;t=max(0,min(1,(q-a).dot(d)/d.length_squared));m=(q-(a+d*t)).length-{'chest':.09,'belly':.09,'pelvis':.08,'thigh':.05,'upperarm':.045,'head':.1}.get(z,.03)
             if best is None or m<best[0]:best=(m,z,t)
         return best[1],best[2]
+    def _onarm(k,p):
+        """Whether this place lies on an arm. The slim ones hold their arms close, so the nearest skin says it better than a distance."""
+        if not getattr(k,'_skin',None):
+            V=[];P=[];k._arms=[]
+            for n in('Torso','Neck','Palm shorts','Legs','Face','Upper arms','Forearms','Hands'):
+                o=k.body.get(n)
+                if o:b=len(V);V+=[v.co.copy() for v in o.data.vertices];P+=[tuple(b+i for i in f.vertices) for f in o.data.polygons];k._arms+=[n in('Upper arms','Forearms','Hands')]*len(o.data.polygons)
+            k._skin=BVHTree.FromPolygons(V,P)
+        i=k._skin.find_nearest(p)[2];return False if i is None else k._arms[i]
     def mat(k,colour,rough=.75,metal=0,cloth=0,shine=0,picture=None,glow=0):
         m=bpy.data.materials.new('cloth');m.use_nodes=True;n=m.node_tree.nodes['Principled BSDF'];n.inputs['Base Color'].default_value=(*lin(colour),1);n.inputs['Roughness'].default_value=rough;n.inputs['Metallic'].default_value=metal
         n.inputs['Sheen Weight'].default_value=cloth*.12;n.inputs['Sheen Roughness'].default_value=.4;n.inputs['Coat Weight'].default_value=shine;m.use_backface_culling=False
@@ -63,20 +77,52 @@ class Tailor:
         dg=bpy.context.evaluated_depsgraph_get();dg.update();me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));old=o.data;o.modifiers.clear();o.data=me
         if not old.users:bpy.data.meshes.remove(old)
         return o
+    def _cap(k,t):
+        """Closes every opening of a skin (neck, wrists, ankles) with a fan of triangles from its middle."""
+        left={e for e in t.edges if e.is_boundary}
+        while left:
+            e=left.pop();loop=[e];
+            for q in loop:
+                for v in q.verts:
+                    for n in v.link_edges:
+                        if n in left:left.remove(n);loop.append(n)
+            vs={v for q in loop for v in q.verts};c=t.verts.new(sum((v.co for v in vs),Vector())/len(vs))
+            for q in loop:
+                x,y=q.verts;l=q.link_loops[0]
+                if l.vert is x:x,y=y,x
+                try:t.faces.new((x,y,c))
+                except ValueError:pass
     def form(k,out=.014,fine=.0085,smooth=12,parts=FORM):
+        if not k.solid and parts is FORM:
+            # The slim ones hold their arms against the waist. Sleeves are made apart and set in at the shoulder, so they never grow onto the body.
+            two=[k._form(out,fine,smooth,[n for n in FORM if ('arm' in n)==a],a) for a in(False,True)];bm=bmesh.new()
+            for a,o in enumerate(two):
+                l=bm.verts.layers.int.get('arm') or bm.verts.layers.int.new('arm');n=len(bm.verts);bm.from_mesh(o.data);bm.verts.ensure_lookup_table()
+                for v in bm.verts[n:]:v[l]=a
+                bpy.data.objects.remove(o,do_unlink=True)
+            me=bpy.data.meshes.new('form');bm.to_mesh(me);bm.free();o=k._obj(me,'form',None);o.hide_render=True;return o
+        return k._form(out,fine,smooth,parts)
+    def _form(k,out,fine,smooth,parts,sleeves=False):
         bm=bmesh.new()
-        for n in parts:
-            o=k.body.get(n) if isinstance(n,str) else n
-            if not o:continue
-            t=bmesh.new();t.from_mesh(o.data);bmesh.ops.remove_doubles(t,verts=t.verts,dist=.0004);t.normal_update()
+        named=[k.body[n] for n in parts if isinstance(n,str) and n in k.body];rest=[n for n in parts if not isinstance(n,str)]
+        # the Lion's parts are solids; those of the others are pieces of one open skin: sew them together and close it first
+        for group in([[o] for o in named] if k.solid else [named] if named else [])+[[o] for o in rest]:
+            t=bmesh.new()
+            for o in group:t.from_mesh(o.data)
+            bmesh.ops.remove_doubles(t,verts=t.verts,dist=.0004)
+            if len(group)>1:k._cap(t)
+            t.normal_update()
             for v in t.verts:v.co+=v.normal*out
             m=bpy.data.meshes.new('t');t.to_mesh(m);t.free();bm.from_mesh(m);bpy.data.meshes.remove(m)
+        if sleeves:
+            for side in('Right','Left'):  # the round of the shoulder, so the sleeve reaches well into the body
+                c=k.at[side+'Arm'];R=min((v.co-c).length for v in k.body['Upper arms'].data.vertices if v.co.z<c.z-.02)+.004;t=bmesh.new();bmesh.ops.create_uvsphere(t,u_segments=20,v_segments=12,radius=max(.03,R)+out);bmesh.ops.translate(t,vec=c+Vector((0,-.012 if c.y>0 else .012,-.004)),verts=t.verts);m=bpy.data.meshes.new('t');t.to_mesh(m);t.free();bm.from_mesh(m);bpy.data.meshes.remove(m)
         me=bpy.data.meshes.new('form');bm.to_mesh(me);bm.free();o=k._obj(me,'form',None);r=o.modifiers.new('r','REMESH');r.mode='VOXEL';r.voxel_size=fine;s=o.modifiers.new('s','SMOOTH');s.factor=.5;s.iterations=smooth;k._apply(o)
         for f in o.data.polygons:f.use_smooth=True
         o.hide_render=True;return o
     def cut(k,form,keep,mat,thick=.008,flare=None,name='cloth',edge=3,folds=.0045):
         """`flare(p,z,t)` gives a Vector to move a point by: a wider hem, folds, a collar that stands up."""
-        bm=bmesh.new();bm.from_mesh(form.data);bmesh.ops.delete(bm,geom=[v for v in bm.verts if not keep(v.co,*k.zone(v.co))],context='VERTS');bm.verts.ensure_lookup_table()
+        bm=bmesh.new();bm.from_mesh(form.data);l=bm.verts.layers.int.get('arm');zone=lambda v:k.zone(v.co,v[l]) if l else k.zone(v.co);bmesh.ops.delete(bm,geom=[v for v in bm.verts if not keep(v.co,*zone(v))],context='VERTS');bm.verts.ensure_lookup_table()
         seen=set();groups=[]
         for v in bm.verts:   # crumbs that are left over are not cloth
             if v in seen:continue
@@ -92,11 +138,11 @@ class Tailor:
             for v,c in new.items():v.co=v.co.lerp(c,.6)
         if flare:
             for v in bm.verts:
-                d=flare(v.co.copy(),*k.zone(v.co))
+                d=flare(v.co.copy(),*zone(v))
                 if d is not None:v.co+=Vector(d)
         if folds:
             # cloth gathers where he bends: elbows, armpits, the waist and the knees
-            bm.normal_update();spots=[(k.at['RightForeArm'],.075,95,'RightArm'),(k.at['RightArm'],.07,80,'RightForeArm'),(k.at['RightLeg'],.08,90,'RightUpLeg'),(Vector((0,0,.55)),.075,85,None)];push=[]
+            bm.normal_update();spots=[(k.at['RightForeArm'],.075,95,'RightArm'),(k.at['RightArm'],.07,80,'RightForeArm'),(k.at['RightLeg'],.08,90,'RightUpLeg'),(Vector((0,0,k.at['Spine'].z+.065)),.075,85,None)];push=[]
             for v in bm.verts:
                 q=Vector((v.co.x,-abs(v.co.y),v.co.z));d=0
                 for c,w,f,to in spots:
@@ -111,7 +157,43 @@ class Tailor:
         s=o.modifiers.new('t','SOLIDIFY');s.thickness=thick;s.offset=1;s.use_rim=True;k._apply(o)
         for f in o.data.polygons:f.use_smooth=True
         k.made.append(o);return o
-    def hem(k,cloth,mat,r=.007,where=None,sides=8,out=.004):
+    def _hangs(k,cloth,f):
+        """What is sewn to a skirt moves with it, also where a hand hangs beside it."""
+        n=len(k.made);got=f();q=getattr(k,'falls',{}).get(cloth.name)
+        for o in k.made[n:]:o['on']=cloth.name
+        if q:
+            for o in k.made[n:]:k.falls[o.name]=q
+        return got
+    def hem(k,cloth,*a,**b):return k._hangs(cloth,lambda:k._hem(cloth,*a,**b))
+    def seam(k,cloth,*a,**b):return k._hangs(cloth,lambda:k._seam(cloth,*a,**b))
+    def patch(k,cloth,*a,**b):return k._hangs(cloth,lambda:k._patch(cloth,*a,**b))
+    def skirt(k,form,z1,z0,mat,flare=.4,open=0,waves=None,thick=.008,out=.002,name='skirt',steps=96,rows=16):
+        V=[];P=[]
+        for n in('Torso','Palm shorts','Legs','Belt'):  # his trunk and legs, never the arms that hang beside them
+            q=k.body.get(n)
+            if q:b=len(V);V+=[v.co for v in q.data.vertices];P+=[tuple(b+i for i in f.vertices) for f in q.data.polygons]
+        t=BVHTree.FromPolygons(V,P);far=sorted(t.find_nearest(v.co)[3] for v in form.data.vertices if abs(v.co.z-z1)<.05 and abs(v.co.y)<.1);out+=far[len(far)//2] if far else .015;cx=sum(v.co.x for v in form.data.vertices if abs(v.co.z-z1)<.02)/max(1,sum(abs(v.co.z-z1)<.02 for v in form.data.vertices))
+        def reach(a,z):  # how far the body comes out in this direction
+            d=Vector((math.cos(a),math.sin(a),0));h=t.ray_cast(Vector((cx,0,z))+d*.6,-d,.6);return .6-h[3] if h[0] is not None else 0
+        bm=bmesh.new();grid=[]
+        for r in range(rows+1):
+            u=r/rows;z=z1+(z0-z1)*u;g=open*u**1.3/2;row=[]
+            for i in range(steps+(1 if open else 0)):
+                a=(g+(2*math.pi-2*g)*i/steps) if open else 2*math.pi*i/steps;R=reach(a,z1)+out+(z1-z)*flare
+                if waves:R+=waves[1]*(z1-z)*math.sin(a*waves[0])
+                R=max(R,max(reach(a,z),reach(a,min(z1,z+.02)))*.97+out);row.append(bm.verts.new((cx+R*math.cos(a),R*math.sin(a),z)))
+            grid.append(row)
+        n=len(grid[0])
+        for a,b in zip(grid,grid[1:]):
+            for i in range(n-1 if open else n):j=(i+1)%n;bm.faces.new((a[i],b[i],b[j],a[j]))
+        bm.normal_update();me=bpy.data.meshes.new(name);bm.to_mesh(me);bm.free();o=k._obj(me,name,mat);o['rim']=1;k.sheet=getattr(k,'sheet',{});k.sheet[o.name]=me.copy()
+        s=o.modifiers.new('t','SOLIDIFY');s.thickness=thick;s.offset=1;s.use_rim=True;k._apply(o)
+        for f in o.data.polygons:f.use_smooth=True
+        st=lambda a,b,x:(lambda t:t*t*(3-2*t))(max(0,min(1,(x-a)/(b-a))));hip=k.at['RightUpLeg'].z
+        def weights(p):  # the hips carry it at the top, further down it goes with the legs, evenly in the middle
+            g=.94*st(hip+.045,hip-.045,p.z);s=st(-.07,.07,p.y);return {'mixamorigHips':1-g,'mixamorigLeftUpLeg':g*s,'mixamorigRightUpLeg':g*(1-s)}
+        k.falls=getattr(k,'falls',{});k.falls[o.name]=(z1,weights);k.made.append(o);return o
+    def _hem(k,cloth,mat,r=.007,where=None,sides=8,out=.004):
         me=k.sheet[cloth.name];bm=bmesh.new();bm.from_mesh(me);bm.normal_update();edges=[e for e in bm.edges if e.is_boundary and(not where or where((e.verts[0].co+e.verts[1].co)/2))];left=set(edges);made=[]
         while left:
             e=left.pop();run=list(e.verts)
@@ -129,7 +211,7 @@ class Tailor:
         c=bpy.data.curves.new('tube','CURVE');c.dimensions='3D';c.bevel_depth=r;c.bevel_resolution=max(1,sides//4);c.use_fill_caps=True;c.resolution_u=2;s=c.splines.new('NURBS' if False else 'POLY');s.points.add(len(pts)-1);s.use_cyclic_u=closed
         for p,q in zip(s.points,pts):p.co=(*q,1)
         o=bpy.data.objects.new('t',c);bpy.context.scene.collection.objects.link(o);dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));bpy.data.objects.remove(o,do_unlink=True);return k.add(k._obj(me,'tube',mat),bone)
-    def seam(k,cloth,pts,mat,r=.0026,out=.001,closed=False,step=.012):
+    def _seam(k,cloth,pts,mat,r=.0026,out=.001,closed=False,step=.012):
         pts=[Vector(p) for p in pts];full=[]
         for a,b in zip(pts,pts[1:]+(pts[:1] if closed else [])):
             n=max(1,round((b-a).length/step));full+=[a.lerp(b,i/n) for i in range(n)]
@@ -137,7 +219,7 @@ class Tailor:
         q=[k.on(cloth,p) for p in full];line=[c+d*out for c,d in q]
         for _ in range(2):line=[(line[i-1]+line[i]*2+line[(i+1)%len(line)])/4 if closed or 0<i<len(line)-1 else line[i] for i in range(len(line))]
         return k.tube(line,r,mat,closed=closed,sides=6)
-    def patch(k,cloth,p,size,mat,thick=.006,turn=0,round=.3,bend=None):
+    def _patch(k,cloth,p,size,mat,thick=.006,turn=0,round=.3,bend=None):
         c,d=k.on(cloth,p);up=Vector((0,0,1));side=up.cross(d).normalized();up=d.cross(side);w,h=size;n=10;bm=bmesh.new();rows=[]
         for j in range(n+1):
             row=[]
@@ -207,20 +289,47 @@ class Tailor:
         for o,me in src:
             names={g.index:g.name for g in o.vertex_groups};b=len(V);V+=[v.co.copy() for v in me.vertices];W+=[{names[g.group]:g.weight for g in v.groups if g.weight>.004} for v in me.vertices];me.calc_loop_triangles();P+=[tuple(b+i for i in t.vertices) for t in me.loop_triangles]
         tree=BVHTree.FromPolygons(V,P)
-        def near(p):
-            c,_,i,_=tree.find_nearest(p);out={}
+        side=[None,None]
+        if not k.solid and not own:
+            for a in(0,1):
+                V2=[];Q=[];b=0;pick=[]
+                for o,me in src:
+                    n=len(me.vertices)
+                    if ('arm' in o.name or o.name=='Hands')==bool(a):pick+=[(b,b+n)]
+                    b+=n
+                keep=[t for t in P if any(x<=t[0]<y for x,y in pick)];side[a]=(BVHTree.FromPolygons(V,keep),keep)
+        def near(p,arm=None):
+            t,faces=(tree,P) if arm is None or not side[arm] else side[arm]
+            c,_,i,_=t.find_nearest(p);out={}
             if i is None:return {'mixamorigSpine2':1}
-            for j in P[i]:
+            for j in faces[i]:
                 f=1/((V[j]-c).length+.002)
                 for n,w in W[j].items():out[n]=out.get(n,0)+w*f
             return out
+        # what lies on a skirt moves with the skirt, not with the leg under it
+        hang=[(BVHTree.FromPolygons([v.co for v in o.data.vertices],[tuple(f.vertices) for f in o.data.polygons]),*k.falls[o.name]) for o in k.made if o.name in getattr(k,'falls',{})];skin=near
+        def near(p,arm=None):
+            for t,top,f in hang:
+                if p.z<top-.004 and k.zone(p,arm)[0] not in('upperarm','forearm','hand'):
+                    h=t.find_nearest(p,.03)
+                    if h[0] is not None:return f(p)
+            return skin(p,arm)
+        def flags(o):  # sleeve or body, as the cloth itself knows; what is sewn to a cloth asks that cloth
+            me=o.data;q=me.attributes.get('arm')
+            if q and len(q.data)==len(me.vertices):return [x.value for x in q.data]
+            on=bpy.data.objects.get(o.get('on','')) if not k.solid else None;q=on and on.data.attributes.get('arm')
+            if not q:return [None]*len(me.vertices)
+            t=KDTree(len(on.data.vertices))
+            for i,v in enumerate(on.data.vertices):t.insert(v.co,i)
+            t.balance();return [q.data[t.find(v.co)[1]].value for v in me.vertices]
         for o in k.made:
             if o.get('flesh'):continue
             bone,one=k.hard.get(o.name,(None,False));me=o.data
             if bone:weights=[{'mixamorig'+bone:1}]*len(me.vertices)
+            elif o.name in getattr(k,'falls',{}):weights=[k.falls[o.name][1](v.co) for v in me.vertices]
             elif one:weights=[near(sum((v.co for v in me.vertices),Vector())/len(me.vertices))]*len(me.vertices)
             else:
-                weights=[near(v.co) for v in me.vertices];links=[[] for _ in me.vertices]
+                weights=[near(v.co,a) for v,a in zip(me.vertices,flags(o))];links=[[] for _ in me.vertices]
                 for e in me.edges:a,b=e.vertices;links[a].append(b);links[b].append(a)
                 for _ in range(6):   # soft changes between joints, so sleeves do not crease
                     new=[]

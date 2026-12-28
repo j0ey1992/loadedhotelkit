@@ -5,7 +5,7 @@ description: Make clothes for My look in Loaded Hotel (tops, bottoms, shoes, hat
 
 # Clothes for My look
 
-You cut clothes for the hotel's own Lion, on his real body with his real joints and moves. What you make is worn in the hotel exactly as you see it here. `level.jpg`: above a jacket made with this workshop, below one of the hotel's own. That is the level.
+You cut clothes for the hotel's own Lion, on his real body with his real joints and moves. What you make is worn in the hotel exactly as you see it here. Rook and Sola, the hotel's two Humans, stand on the same joints and wear it too, without extra work; a closed hat leaves a long ponytail showing at the back. The Lioness and the Cub have bodies of their own: see For whom. `level.jpg`: above a jacket made with this workshop, below one of the hotel's own. That is the level.
 
 `F=plugins/loaded-creator/skills/outfit/workshop/outfit.py` and `L=plugins/loaded-creator/skills/furniture/workshop/loaded.py`
 
@@ -17,7 +17,17 @@ You cut clothes for the hotel's own Lion, on his real body with his real joints 
 6. `python $L run $F pack <name>` writes `send/<name>.zip`. First set `own_work` to true in `outfit.json`, only if it is.
 7. In the cloud: commit and push `send/` after the first good `draft` and after every `show`: the hotel's page shows those pictures, and its Send button takes the packed ones. Otherwise: give them the ZIP and this address, **https://loadedhotel.com/creators/send**.
 
-`outfit.json`: `slot`, and `hides`: which parts of him the garment covers completely, so they are not drawn. For a top with long sleeves: `Resort jacket, Torso, Upper arms, Forearms, Cuffs`. With short sleeves leave out `Forearms` and `Cuffs`. Bottoms: `Palm shorts, Belt`, and `Legs, Ankles` when they are long. Shoes: `Court trainers`. A long jacket may also hide `Belt`. Something bare that you hide leaves a hole, so hide only what is covered. `"with":["<other outfit>"]` shows pieces of a set together; each is still packed by itself.
+## For whom
+
+Ask first who will wear it. `"for"` in `outfit.json` says whose body you cut on: `lion` (also Rook and Sola), `lioness` or `cub`. One package fits one body. For the same idea on another body make a second outfit and measure again: nothing carries over by scaling.
+
+- Start from the example on that body: `new <name>` for the Lion, `new <name> conservatory` for the Lioness, `new <name> puddle` for the Cub.
+- Take heights from `k.at` and look where things land in `draft`. The numbers of the Lion are wrong on both.
+- The Lioness is slim and holds her arms close to her waist. The Cub is small under a very large head: collars, hoods and shoulder pieces hardly show, so put the idea in the front, the sleeves and the hem. His eyes are missing here, the hotel draws them.
+- Coats, dresses and skirts: `k.skirt` makes one that hangs from the waist and swings with both legs. Sew hems, pockets and buttons on it with `hem`, `seam` and `patch`, then they move with it. Do not make a skirt from the legs with `flare`: it splits like trousers.
+- What each body has, for `hides`: the Lioness `Torso, Upper arms, Forearms, Neck, Palm shorts, Legs, Ankles, Court trainers`; the Cub `Torso, Upper arms, Forearms, Neck, Legs, Ankles, Paws`.
+
+`outfit.json`: `slot`, `for`, and `hides`: which parts of him the garment covers completely, so they are not drawn. For a top with long sleeves: `Resort jacket, Torso, Upper arms, Forearms, Cuffs`. With short sleeves leave out `Forearms` and `Cuffs`. Bottoms: `Palm shorts, Belt`, and `Legs, Ankles` when they are long. Shoes: `Court trainers`. A long jacket may also hide `Belt`. Something bare that you hide leaves a hole, so hide only what is covered. `"with":["<other outfit>"]` shows pieces of a set together; each is still packed by itself.
 
 ## What makes clothes good here
 

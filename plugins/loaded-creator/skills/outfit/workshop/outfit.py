@@ -1,6 +1,7 @@
 """The fitting room: puts an outfit on the hotel's real character, looks at it from all sides and in every move, and packs it.
 
   python loaded.py run <this file> new <name>           a new outfit in outfits/<name>, started from the example
+  python loaded.py run <this file> new <name> conservatory  a coat for the Lioness, puddle a coat for the Cub, porter (the usual start) a jacket for the Lion
   python loaded.py run <this file> new <name> night-owl a whole character of your own, started from that example
   python loaded.py run <this file> draft <name>         front and back, seconds
   python loaded.py run <this file> show <name>          eight sides, and walking, sitting, waving and dancing, beside the hotel's own clothes
@@ -14,7 +15,7 @@ from mathutils.bvhtree import BVHTree
 import tailor
 sys.path.append(os.path.join(H,'..','..','furniture','workshop'))
 from progress import keep
-BODY=os.path.join(H,'..','body');ALWAYS=('Face','Ears','Muzzle','Nose','Chin','Mouth','Calm L','Calm brow L','Calm R','Calm brow R','Hands','Crown','Side locks','Chin locks','Nape','Crest')
+BODY=os.path.join(H,'..','body');ALWAYS=('Face','Ears','Muzzle','Nose','Chin','Mouth','Calm L','Calm brow L','Calm R','Calm brow R','Hands','Crown','Side locks','Chin locks','Nape','Crest','Tail')
 # What the hotel lets each kind hide. The same list stands in the hotel's own check.
 MAY={'top':['Resort jacket','Torso','Upper arms','Forearms','Cuffs','Neck','Belt'],'bottoms':['Palm shorts','Belt','Legs','Ankles'],'shoes':['Court trainers','Paws','Ankles'],'hat':[],'accessory':['Prism shades'],'body':[]}
 OWN={'top':('Resort jacket','Torso','Upper arms','Forearms','Cuffs'),'bottoms':('Palm shorts','Belt','Legs','Ankles'),'shoes':('Court trainers',),'hat':(),'accessory':('Prism shades',),'body':()}
@@ -35,9 +36,9 @@ def load(d,p):
     st=lambda y,a,b:(lambda t:t*t*(3-2*t))(max(0,min(1,(y-a)/(b-a))))
     for n,f in(('Torso',lambda x,y:st(y,.59,.485)*st(.018-x,0,.083)),('Palm shorts',lambda x,y:st(y,.38,.486)*st(.025-x,0,.12))):
         o=body.get(n)
-        if o and p.get('slot')!='bottoms':
+        if o and p.get('for','lion')=='lion' and p.get('slot')!='bottoms':
             for v in o.data.vertices:c=v.co;t=f(c.x,c.z);v.co=(c.x*(1-(.29 if n=='Torso' else .28)*t),c.y*(1-(.16 if n=='Torso' else .14)*t),c.z-(0 if n=='Torso' else .016*t))
-    k=tailor.Tailor(arm,body);k.folder=d;k.whole=p.get('slot')=='body';return k,A
+    k=tailor.Tailor(arm,body);k.folder=d;k.solid=p.get('for','lion')=='lion';k.whole=p.get('slot')=='body';return k,A
 def dress(d,p,along=False):
     k,A=load(d,p);sys.path.insert(0,d);s=importlib.util.spec_from_file_location('design',os.path.join(d,'design.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m);m.make(k);k.shade();k.fit();hides=set(p.get('hides',OWN[p['slot']]))
     if along:  # other pieces of the same set, only to look at them together
@@ -46,8 +47,8 @@ def dress(d,p,along=False):
             e=os.path.abspath(os.path.join('outfits',n));q=json.load(open(os.path.join(e,'outfit.json')));sys.path.insert(0,e);sys.modules.pop('design',None);s=importlib.util.spec_from_file_location('design',os.path.join(e,'design.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
             k.made=[];k.folder=e;m.make(k);k.shade();k.fit();mine+=k.made;hides|=set(q.get('hides',OWN[q['slot']]))
         k.made=mine;k.folder=d
-    lion=[n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck'] if n in k.body and n!='Upper arms'];k.lion=lion
-    k.top=p['slot']=='top';k.wear=[] if k.whole else [n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck'] if n in k.body and n not in hides and not(p['slot']!='accessory' and n=='Upper arms')]
+    lion=[n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck']+([] if k.solid else ['Paws']) if n in k.body and n!='Upper arms'];k.lion=lion
+    k.top=p['slot']=='top';k.wear=[] if k.whole else [n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck']+([] if k.solid else ['Paws']) if n in k.body and n not in hides and not(p['slot']!='accessory' and n=='Upper arms' and k.solid)]
     return k,A
 def pose(k,A,name,t):
     a=k.arm
@@ -86,7 +87,7 @@ def visible(k,own):
     for o in k.made:o.hide_render=own is not None
 def through(k,A,p):
     """Where the body comes out through the cloth in a move: the share of covered skin that is outside it."""
-    pose(k,A,None,0);dg=bpy.context.evaluated_depsgraph_get();cover=[o for o in k.made if o.get('rim')];kin=[n for n in k.wear if n in('Torso','Upper arms','Forearms','Legs','Neck','Palm shorts','Belt','Hands')];worst=[]
+    pose(k,A,None,0);dg=bpy.context.evaluated_depsgraph_get();cover=[o for o in k.made if o.get('rim')];kin=[n for n in k.wear if n in('Torso','Upper arms','Forearms','Legs','Neck','Palm shorts','Belt','Hands') and not(n=='Hands' and getattr(k,'falls',None))];worst=[]
     if not cover:return []
     def trees():
         dg=bpy.context.evaluated_depsgraph_get();dg.update();V=[];P=[]
@@ -107,7 +108,7 @@ def sheet(rows,f,size):
         for x,(g,t) in enumerate(r):i=Image.open(g).convert('RGBA');o.paste(i,(x*size,y*(size+22)),i);q.text((x*size+8,y*(size+22)+size+4),t,fill='#ffffff')
     o.save(f)
 def main(what,name,like='porter'):
-    if like not in('porter','night-owl'):stop('start from porter (clothes) or night-owl (a character of your own)')
+    if like not in('porter','conservatory','puddle','night-owl'):stop('start from porter (clothes for the Lion), conservatory (the Lioness), puddle (the Cub) or night-owl (a character of your own)')
     d=os.path.join('outfits',name);out=os.path.join(d,'out');raw=os.path.join(out,'raw')
     if what=='new':
         if os.path.exists(d):stop(d+' already exists')
@@ -134,15 +135,21 @@ def main(what,name,like='porter'):
         print(f'{n} through the cloth in {name2}: {part*100:.1f}%')
         if part>.05:bad.append(f'{n} comes through the cloth in {name2}. Put more room under it (out=) or hide {n} in outfit.json')
     if what=='show':
-        cam=light();visible(k,None);rows=[[],[],[]]
+        cam=light();visible(k,None);rows=[[],[],[],[]]
         pose(k,A,'Idle',.1)
         for t in range(8):shot(cam,t,g(f'i{t}'),330,18);rows[0].append((g(f'i{t}'),'side %d'%t))
         for i,(n,at) in enumerate(POSES):pose(k,A,n,at);shot(cam,.6,g(f'p{i}'),330,18);rows[1].append((g(f'p{i}'),n))
-        pose(k,A,'Sit',.5);shot(cam,3.4,g('p8'),330,18);rows[1].append((g('p8'),'Sit, behind'));pose(k,A,'Idle',.1)
+        pose(k,A,'Sit',.5);shot(cam,3.4,g('p8'),330,18);rows[1].append((g('p8'),'Sit, behind'))
+        # Raised arms from every side: here a sleeve shows whether it was cut right under the arm.
+        up=[(n,at) for n,at in POSES if n in('Wave','Dance')]
+        for i,(n,at) in enumerate((up[0],up[-1])):
+            pose(k,A,n,at)
+            for t in(6.6,2.6,4,5.4):shot(cam,t,g(f'u{i}{t}'),330,18);rows[2].append((g(f'u{i}{t}'),'arms up, '+{6.6:'other side',2.6:'side',4:'behind',5.4:'behind, side'}[t]))
+        pose(k,A,'Idle',.1)
         for i,own in enumerate((set(OWN[p['slot']]),{'Claw'},{'Savile'},{'Varsity'},{'Trucker'})):
-            if p['slot']!='top' and i:break
-            visible(k,own|({'Neck'} if i else set()));shot(cam,.6,g(f'o{i}'),330,18);rows[2].append((g(f'o{i}'),"the hotel's own"))
-        visible(k,None);shot(cam,.6,g('mine'),330,18);rows[2].append((g('mine'),'yours'))
+            if(p['slot']!='top' or p.get('for','lion')!='lion') and i:break
+            visible(k,own|({'Neck'} if i else set()));shot(cam,.6,g(f'o{i}'),330,18);rows[3].append((g(f'o{i}'),"the hotel's own"))
+        visible(k,None);shot(cam,.6,g('mine'),330,18);rows[3].append((g('mine'),'yours'))
         sheet(rows,os.path.join(out,'show.png'),330);sheet([[(g('i0'),''),(g('i3'),''),(g('p3'),'')]],os.path.join(out,'three.png'),330);keep(name,'outfit',p['name'],os.path.join(out,'three.png'));print('LOOK AT',os.path.abspath(os.path.join(out,'show.png')))
     for b in bad:print('REPAIR:',b)
     if what=='pack':
