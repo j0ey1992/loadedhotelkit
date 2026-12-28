@@ -83,7 +83,10 @@ def read(name):
     if not num(p.get('height')) or not .05<=p['height']<=5:stop('"height" must be a number from 0.05 to 5: for a seat the top of the cushion, for a table its top')
     if p.get('states',1) not in(1,2,3,4):stop('"states" must be 1 to 4')
     if not isinstance(p.get('title'),str) or not 3<=len(p['title'].strip())<=40:stop('"title" must be 3 to 40 letters')
+    if not isinstance(p.get('line',''),str) or len(p.get('line',''))>40:stop('"line" is the name of the set it belongs to, 40 letters at most')
     return d,p
+def keep(p,a,picture,ready=False):
+    from progress import keep as go;go(a.name,'furniture',p['title'].strip(),picture,p.get('line','').strip(),ready)
 def new(a):
     d=os.path.join(ROOT,a.name)
     if not re.fullmatch(r'[a-z][a-z0-9-]{2,39}',a.name):stop('a name has small letters, numbers and dashes, such as velvet-sofa')
@@ -102,10 +105,10 @@ def draft(a):
     if p.get('seat'):u=min(u,-h['h']*32-84);l=min(l,-50);r=max(r,50)
     seat=bool(p.get('seat'));views=[(4,i,False) for i in range(n)]+([(4,0,True)] if seat else [])+[(0,n-1,seat)];W,H_=round((r-l)*z),round((b-u)*z);o=Image.new('RGBA',(W*len(views),H_))
     for i,(rot,st,g) in enumerate(views):J=[];pack.stand(J,h,s,0,0,rot,z,st,g);c=Image.new('RGBA',(W,H_),'#8f7358');pack.paint(c,J,z,-l*z,-u*z);o.paste(c,(i*W,0))
-    g=os.path.join(out,'draft.png');o.convert('RGB').save(g);print(f'{t} s. LOOK AT {os.path.abspath(g)} (front, then the back)')
+    g=os.path.join(out,'draft.png');o.convert('RGB').save(g);keep(p,a,g);print(f'{t} s. LOOK AT {os.path.abspath(g)} (front, then the back)')
 def show(a):
     d,p,out,made,h,s,f,t=draw(a,3,24,(4,2,0,6));import pack
-    pack.turns(p,h,s,os.path.join(out,'turns.png'));pack.beside(p,h,s,os.path.join(out,'beside.png'));pack.icon(h,s,os.path.join(out,'icon.png'));print(f'{t} s. LOOK AT ALL THREE: turns.png, beside.png and icon.png in {os.path.abspath(out)}');return verdict(a)
+    pack.turns(p,h,s,os.path.join(out,'turns.png'));pack.beside(p,h,s,os.path.join(out,'beside.png'));pack.icon(h,s,os.path.join(out,'icon.png'));keep(p,a,os.path.join(out,'beside.png'));print(f'{t} s. LOOK AT ALL THREE: turns.png, beside.png and icon.png in {os.path.abspath(out)}');return verdict(a)
 def room(a):
     if not os.path.isfile('world.json'):stop('run this in the folder with world.json')
     d='room'
@@ -138,6 +141,7 @@ def pack_(a):
         for f in('turns.png','beside.png','icon.png'):q.write(os.path.join(out,f),f)
     n=os.path.getsize(z)
     if n>8*1024*1024:os.remove(z);stop(f'the package is {n/2**20:.1f} MB; 8 is the most')
+    keep(p,a,os.path.join(out,'beside.png'),True)
     print(f'Ready: {os.path.abspath(z)} ({n//1024} KB). Send it at https://loadedhotel.com/creators/send')
 if __name__=='__main__':
     A=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);A.add_argument('--folder',default='furniture',help='where the pieces are');B=A.add_subparsers(dest='what',required=True)

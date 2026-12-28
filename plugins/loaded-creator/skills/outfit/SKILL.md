@@ -14,9 +14,10 @@ You cut clothes for the hotel's own Lion, on his real body with his real joints 
 3. Write your own `design.py`. Do not keep the example's colours, buttons or lapels.
 4. `python $L run $F draft <name>` shows front and back in seconds. Open the picture, improve, repeat. Expect at least five rounds.
 5. `python $L run $F show <name>` shows eight sides, all moves, and the hotel's own clothes beside yours. Repair what it reports. Then look for yourself, very closely: cut the picture up and enlarge it.
-6. `python $L run $F pack <name>` writes the file the hotel takes.
+6. `python $L run $F pack <name>` writes `send/<name>.zip`. First set `own_work` to true in `outfit.json`, only if it is.
+7. In the cloud: commit and push `send/` after the first good `draft` and after every `show`: the hotel's page shows those pictures, and its Send button takes the packed ones. Otherwise: give them the ZIP and this address, **https://loadedhotel.com/creators/send**.
 
-`outfit.json`: `slot`, and `hides`: which parts of him the garment covers completely, so they are not drawn. For a top with long sleeves: `Resort jacket, Torso, Upper arms, Forearms, Cuffs`. With short sleeves leave out `Forearms` and `Cuffs`. Bottoms: `Palm shorts, Belt`, and `Legs, Ankles` when they are long. Shoes: `Court trainers`. Something bare that you hide leaves a hole, so hide only what is covered.
+`outfit.json`: `slot`, and `hides`: which parts of him the garment covers completely, so they are not drawn. For a top with long sleeves: `Resort jacket, Torso, Upper arms, Forearms, Cuffs`. With short sleeves leave out `Forearms` and `Cuffs`. Bottoms: `Palm shorts, Belt`, and `Legs, Ankles` when they are long. Shoes: `Court trainers`. A long jacket may also hide `Belt`. Something bare that you hide leaves a hole, so hide only what is covered. `"with":["<other outfit>"]` shows pieces of a set together; each is still packed by itself.
 
 ## What makes clothes good here
 

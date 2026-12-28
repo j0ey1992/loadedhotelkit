@@ -3,7 +3,7 @@
   python loaded.py run <this file> new <name>           a new outfit in outfits/<name>, started from the example
   python loaded.py run <this file> draft <name>         front and back, seconds
   python loaded.py run <this file> show <name>          eight sides, and walking, sitting, waving and dancing, beside the hotel's own clothes
-  python loaded.py run <this file> pack <name>          checks everything and writes outfits/<name>/out/<name>.glb
+  python loaded.py run <this file> pack <name>          checks everything and writes send/<name>.zip
 """
 import sys,os,json,math,shutil,importlib.util
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
@@ -11,7 +11,11 @@ import bpy,numpy as np
 from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 import tailor
+sys.path.append(os.path.join(H,'..','..','furniture','workshop'))
+from progress import keep
 BODY=os.path.join(H,'..','body');ALWAYS=('Face','Ears','Muzzle','Nose','Chin','Mouth','Calm L','Calm brow L','Calm R','Calm brow R','Hands','Crown','Side locks','Chin locks','Nape','Crest')
+# What the hotel lets each kind hide. The same list stands in the hotel's own check.
+MAY={'top':['Resort jacket','Torso','Upper arms','Forearms','Cuffs','Neck','Belt'],'bottoms':['Palm shorts','Belt','Legs','Ankles'],'shoes':['Court trainers','Paws','Ankles'],'hat':[],'accessory':['Prism shades']}
 OWN={'top':('Resort jacket','Torso','Upper arms','Forearms','Cuffs'),'bottoms':('Palm shorts','Belt','Legs','Ankles'),'shoes':('Court trainers',),'hat':(),'accessory':('Prism shades',)}
 POSES=[('Walk',.25),('Walk',.75),('Sit',.5),('Wave',.3),('Dance',.3),('Dance',.7)]
 stop=lambda t:sys.exit('STOP: '+t)
@@ -26,10 +30,22 @@ def load(d,p):
     for o in [o for o in bpy.data.objects if o.type=='MESH']:
         if any(m.type=='ARMATURE' for m in o.modifiers):body[o.name]=o
         else:bpy.data.objects.remove(o,do_unlink=True)
+    # under a jacket the hotel draws his waist and the back of his shorts a little slimmer
+    st=lambda y,a,b:(lambda t:t*t*(3-2*t))(max(0,min(1,(y-a)/(b-a))))
+    for n,f in(('Torso',lambda x,y:st(y,.59,.485)*st(.018-x,0,.083)),('Palm shorts',lambda x,y:st(y,.38,.486)*st(.025-x,0,.12))):
+        o=body.get(n)
+        if o and p.get('slot')!='bottoms':
+            for v in o.data.vertices:c=v.co;t=f(c.x,c.z);v.co=(c.x*(1-(.29 if n=='Torso' else .28)*t),c.y*(1-(.16 if n=='Torso' else .14)*t),c.z-(0 if n=='Torso' else .016*t))
     k=tailor.Tailor(arm,body);k.folder=d;return k,A
-def dress(d,p):
-    k,A=load(d,p);sys.path.insert(0,d);s=importlib.util.spec_from_file_location('design',os.path.join(d,'design.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m);m.make(k);k.shade();k.fit()
-    hides=set(p.get('hides',OWN[p['slot']]));k.wear=[n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck'] if n in k.body and n not in hides and not(p['slot']!='accessory' and n=='Upper arms')]
+def dress(d,p,along=False):
+    k,A=load(d,p);sys.path.insert(0,d);s=importlib.util.spec_from_file_location('design',os.path.join(d,'design.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m);m.make(k);k.shade();k.fit();hides=set(p.get('hides',OWN[p['slot']]))
+    if along:  # other pieces of the same set, only to look at them together
+        mine=k.made;k.own=len(mine)
+        for n in p.get('with',[]):
+            e=os.path.abspath(os.path.join('outfits',n));q=json.load(open(os.path.join(e,'outfit.json')));sys.path.insert(0,e);sys.modules.pop('design',None);s=importlib.util.spec_from_file_location('design',os.path.join(e,'design.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+            k.made=[];k.folder=e;m.make(k);k.shade();k.fit();mine+=k.made;hides|=set(q.get('hides',OWN[q['slot']]))
+        k.made=mine;k.folder=d
+    k.top=p['slot']=='top';k.wear=[n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck'] if n in k.body and n not in hides and not(p['slot']!='accessory' and n=='Upper arms')]
     return k,A
 def pose(k,A,name,t):
     a=k.arm
@@ -45,6 +61,9 @@ def light():
     w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;b=w.node_tree.nodes['Background'];b.inputs[0].default_value=(*lin('#e6e0ea'),1);b.inputs[1].default_value=.42
     c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=1.34;o=bpy.data.objects.new('c',c);S.collection.objects.link(o);S.camera=o
     R=S.render;R.engine='CYCLES';R.film_transparent=True;R.image_settings.color_mode='RGBA';S.view_settings.view_transform='Standard';S.cycles.use_denoising=True;R.use_persistent_data=True
+    try:  # a cloud computer often says it has more processors than it gives us; asking for all of them is far slower
+        q,per=open('/sys/fs/cgroup/cpu.max').read().split();n=len(os.sched_getaffinity(0)) if q=='max' else max(1,round(int(q)/int(per)));R.threads_mode='FIXED';R.threads=n
+    except(OSError,ValueError,AttributeError):pass
     for kind in('OPTIX','CUDA','METAL','HIP'):
         try:
             q=bpy.context.preferences.addons['cycles'].preferences;q.compute_device_type=kind;q.get_devices()
@@ -58,7 +77,9 @@ def shot(cam,turn,f,size,n):
     a=turn*math.pi/4-math.pi/2;d=Vector((math.cos(a)*math.cos(math.pi/6),math.sin(a)*math.cos(math.pi/6),.5));cam.location=Vector((0,0,.60))+d*6;cam.rotation_euler=d.to_track_quat('Z','Y').to_euler()
     R=bpy.context.scene.render;R.resolution_x=R.resolution_y=size;bpy.context.scene.cycles.samples=n;R.filepath=f;bpy.ops.render.render(write_still=True)
 def visible(k,own):
-    for n,o in k.body.items():o.hide_render=n not in (set(k.wear)|(own or set()))
+    all_=set(k.wear)|(own or set())
+    if own is not None and not getattr(k,'top',False):all_|={x for v in OWN.values() for x in v}-{'Neck','Paws','Ankles'}
+    for n,o in k.body.items():o.hide_render=n not in all_
     for o in k.made:o.hide_render=own is not None
 def through(k,A,p):
     """Where the body comes out through the cloth in a move: the share of covered skin that is outside it."""
@@ -86,16 +107,18 @@ def main(what,name):
     d=os.path.join('outfits',name);out=os.path.join(d,'out');raw=os.path.join(out,'raw')
     if what=='new':
         if os.path.exists(d):stop(d+' already exists')
-        shutil.copytree(os.path.join(H,'..','examples','porter'),d,ignore=shutil.ignore_patterns('out','__pycache__'));p=json.load(open(os.path.join(d,'outfit.json')));p.update(id=name,name=name.replace('-',' ').title());json.dump(p,open(os.path.join(d,'outfit.json'),'w'),indent=1);print('Made',d,'from the example. Make it your own.');return
+        shutil.copytree(os.path.join(H,'..','examples','porter'),d,ignore=shutil.ignore_patterns('out','__pycache__'));p=json.load(open(os.path.join(d,'outfit.json')));p.update(id=name,name=name.replace('-',' ').title(),own_work=False);json.dump(p,open(os.path.join(d,'outfit.json'),'w'),indent=1);print('Made',d,'from the example. Make it your own.');return
     if not os.path.isdir(d):stop('there is no '+d)
     p=json.load(open(os.path.join(d,'outfit.json')));os.makedirs(raw,exist_ok=True)
     if p.get('slot') not in OWN:stop('slot has to be one of '+', '.join(OWN))
-    k,A=dress(os.path.abspath(d),p);g=lambda n:os.path.abspath(os.path.join(raw,n+'.png'))
+    wrong=[h for h in p.get('hides',[]) if h not in MAY[p['slot']]]
+    if wrong:stop(', '.join(wrong)+' can not be hidden by '+p['slot']+'. The hotel allows: '+(', '.join(MAY[p['slot']]) or 'nothing'))
+    k,A=dress(os.path.abspath(d),p,what!='pack');g=lambda n:os.path.abspath(os.path.join(raw,n+'.png'))
     if what=='draft':
         cam=light();visible(k,None);pose(k,A,'Idle',.1);r=[]
-        for t in(0.4,4.4):shot(cam,t,g(f'd{t}'),620,20);r.append((g(f'd{t}'),''))
-        sheet([r],os.path.join(out,'draft.png'),620);print('LOOK AT',os.path.abspath(os.path.join(out,'draft.png')));return
-    tris=sum(len(f.vertices)-2 for o in k.made for f in o.data.polygons);bad=[]
+        for t in(0.4,4.4):shot(cam,t,g(f'd{t}'),620,20 if bpy.context.scene.cycles.device=='GPU' else 10);r.append((g(f'd{t}'),''))
+        sheet([r],os.path.join(out,'draft.png'),620);keep(name,'outfit',p['name'],os.path.join(out,'draft.png'));print('LOOK AT',os.path.abspath(os.path.join(out,'draft.png')));return
+    tris=sum(len(f.vertices)-2 for o in k.made[:getattr(k,'own',None)] for f in o.data.polygons);bad=[]
     if tris>120000:bad.append(f'{tris} triangles; 120000 is the most. Use a coarser form (fine=.011) or fewer sides')
     for part,n,name2 in through(k,A,p):
         print(f'{n} through the cloth in {name2}: {part*100:.1f}%')
@@ -110,10 +133,13 @@ def main(what,name):
             if p['slot']!='top' and i:break
             visible(k,own|({'Neck'} if i else set()));shot(cam,.6,g(f'o{i}'),330,18);rows[2].append((g(f'o{i}'),"the hotel's own"))
         visible(k,None);shot(cam,.6,g('mine'),330,18);rows[2].append((g('mine'),'yours'))
-        sheet(rows,os.path.join(out,'show.png'),330);print('LOOK AT',os.path.abspath(os.path.join(out,'show.png')))
+        sheet(rows,os.path.join(out,'show.png'),330);sheet([[(g('i0'),''),(g('i3'),''),(g('p3'),'')]],os.path.join(out,'three.png'),330);keep(name,'outfit',p['name'],os.path.join(out,'three.png'));print('LOOK AT',os.path.abspath(os.path.join(out,'show.png')))
     for b in bad:print('REPAIR:',b)
     if what=='pack':
         if bad:stop('repair these first')
+        if p.get('own_work') is not True:stop('set "own_work" to true in outfit.json when every shape and picture in it is your own work, with no brand, club, film or design of somebody else')
+        see=os.path.join(out,'show.png')
+        if not os.path.isfile(see) or os.path.getmtime(see)+1<max(os.path.getmtime(os.path.join(d,x)) for x in('design.py','outfit.json')):stop('the design changed after the last "show": run it again and look')
         pose(k,A,None,0)
         for a in list(bpy.data.actions):bpy.data.actions.remove(a)
         bpy.ops.object.select_all(action='DESELECT');byname={}
@@ -121,7 +147,17 @@ def main(what,name):
         bpy.context.view_layer.objects.active=k.made[0];bpy.ops.object.join();o=bpy.context.view_layer.objects.active;o.name=p['id'];o['outfit']=json.dumps({x:p[x] for x in('id','name','for','slot','hides') if x in p});k.arm.select_set(True)
         f=os.path.abspath(os.path.join(out,p['id']+'.glb'));bpy.ops.export_scene.gltf(filepath=f,use_selection=True,export_apply=False,export_animations=False,export_extras=True,export_influence_nb=4,export_image_format='WEBP',export_vertex_color='ACTIVE',export_rest_position_armature=True);n=os.path.getsize(f)
         if n>6*2**20:stop(f'{n/2**20:.1f} MB; 6 is the most')
-        print(f'Ready: {f} ({n//1024} KB, {tris} triangles)')
+        import zipfile;os.makedirs('send',exist_ok=True);z=os.path.join('send',name+'.zip')
+        with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as q:
+            for r,ds,fs in os.walk(d):
+                ds[:]=[x for x in ds if x not in('out','__pycache__') and not x.startswith('.')]
+                for x in sorted(fs):
+                    if os.path.splitext(x)[1] in('.py','.json','.png','.jpg','.glb','.md','.blend') and not x.startswith('.'):q.write(os.path.join(r,x),'source/'+os.path.relpath(os.path.join(r,x),d).replace(os.sep,'/'))
+            q.write(os.path.join(d,'outfit.json'),'outfit.json');q.write(f,'outfit.glb');q.write(see,'show.png')
+        n=os.path.getsize(z)
+        if n>9*2**20:os.remove(z);stop(f'the package is {n/2**20:.1f} MB; 9 is the most')
+        keep(name,'outfit',p['name'],os.path.join(out,'three.png') if os.path.isfile(os.path.join(out,'three.png')) else see,ready=True)
+        print(f'Ready: {os.path.abspath(z)} ({n//1024} KB, {tris} triangles). Send it at https://loadedhotel.com/creators/send')
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
     if len(a)!=2 or a[0] not in('new','draft','show','pack') or not a[1].replace('-','').isalnum():stop(__doc__)

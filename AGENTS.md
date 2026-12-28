@@ -18,6 +18,7 @@ If the variable `CLAUDE_CODE_REMOTE` is `true` (they opened this from the hotel'
 - They watch on the hotel's page in their other tab. It shows the newest version that is **pushed to GitHub**, so a version exists for them only once you commit and push it to your own branch. Say "Look at the hotel's page", never "the live window", and do not start `start/live.mjs`.
 - Push the first version they can play as early as you can, with the plain layout and the ready-made pieces, before any modelling or painting. Then push after every step they can see. Run `node sdk/loaded.mjs test` before each push, and never push something that fails it.
 - Push `world.json`, `game.js` and `assets/` always; `source/` and `room/` too, so the work can go on later. Keep it all on one branch. No pull request, no merging, no questions about branches: they do not know what those are.
+- For clothes and furniture the page shows the pictures in `send/`, which the workshop writes there by itself. Leave `world.json` and `game.js` as they are, and push `send/`, `outfits/` or `furniture/` instead, from the first good draft on.
 - Start `loaded.py start` in the background at once: it fetches Blender while you make the first version.
 - When they are happy, push, and say "Press Send to the hotel on the hotel's page."
 
@@ -29,7 +30,7 @@ If the variable `CLAUDE_CODE_REMOTE` is `true` (they opened this from the hotel'
 | A room | `world.json` (category `room`, mode `room`) | `sdk/GUIDE.md` and A good room below |
 | A character | `assets/<id>.glb` and `world.json` (category `character`, `avatar`) | `sdk/GUIDE.md` and A good character below |
 | Clothes for their hotel character (My look) | `outfits/<name>` | `plugins/loaded-creator/skills/outfit/SKILL.md`, from start to end |
-| A piece of furniture for the shop | `furniture/<name>` | `plugins/loaded-creator/skills/furniture/SKILL.md`, from start to end |
+| Furniture for the shop, one piece or a whole line | `furniture/<name>` | `plugins/loaded-creator/skills/furniture/SKILL.md`, from start to end |
 
 A new project holds a small sample. Replace it, do not leave parts of it in their work. The commands are in `sdk/GUIDE.md`: `node sdk/loaded.mjs catalog | check | test | preview | package`.
 

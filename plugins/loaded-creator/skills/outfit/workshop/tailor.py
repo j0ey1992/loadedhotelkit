@@ -10,6 +10,7 @@ x is forward, y is to his left, z is up. He is 1.2 high. k.zones() prints where 
   k.seam(shirt,[(x,y,z),(x,y,z)],mat)       a stitched line or piping that follows the cloth: pockets, panels, stripes (r=thickness)
   k.patch(shirt,(x,y,z),(w,h),mat)          a flap, pocket or badge that bends with the cloth
   k.on(shirt,(x,y,z))                       the point on the cloth nearest to a place, and the way it faces: for buttons and badges
+  k.front(shirt,y,z) and k.back(shirt,y,z)  the same, straight from the front or from behind: for rows, panels and anything in the middle
   k.ball/k.disc/k.box/k.tube(...)           small parts; bone='Head' keeps a hard part on one joint, otherwise it bends with the cloth
   k.add(obj,bone=None)                      your own Blender mesh
   k.mat('#7a1f35',rough=.8,cloth=.4)        colours; picture='file.png' for a print, metal=1 for brass
@@ -172,6 +173,11 @@ class Tailor:
         """(point, direction) of the cloth nearest to p."""
         t=BVHTree.FromObject(cloth,bpy.context.evaluated_depsgraph_get());c,n,*_=t.find_nearest(Vector(p));m=sum((Vector(q[0]) for q in k.lines.values() if False),Vector())
         axis=Vector((0,0,c.z)) if abs(c.y)<.16 else c;d=n if n.dot(c-axis)>=0 or n.dot(Vector((1,0,0)))>.2 else -n;return c+d*out,d
+    def front(k,cloth,y,z,out=0,side=1):
+        t=BVHTree.FromObject(cloth,bpy.context.evaluated_depsgraph_get());c,n,*_=t.ray_cast(Vector((side*.6,y,z)),Vector((-side,0,0)))
+        if c is None:return k.on(cloth,(side*.2,y,z),out)
+        n=n if n.x*side>0 else -n;return c+n*out,n
+    def back(k,cloth,y,z,out=0):return k.front(cloth,y,z,out,-1)
     def _prim(k,make,p,d,mat,bone):
         bm=bmesh.new();make(bm);me=bpy.data.meshes.new('part');bm.to_mesh(me);bm.free();o=k._obj(me,'part',mat);q=Vector(d).to_track_quat('Z','Y') if d is not None else None;me.transform(Matrix.Translation(Vector(p))@(q.to_matrix().to_4x4() if q else Matrix()));return k.add(o,bone,one=True)
     def ball(k,p,r,mat,d=None,squash=1,bone=None):return k._prim(lambda b:(bmesh.ops.create_uvsphere(b,u_segments=14,v_segments=9,radius=r),bmesh.ops.scale(b,vec=(1,1,squash),verts=b.verts)),p,d,mat,bone)

@@ -51,7 +51,9 @@ A piece's name is English, in small letters and dashes. You choose it; the `titl
 5. `show`, then open all three pictures: `turns.png` (every side, guests on the seats), `beside.png` (between the hotel's own), `icon.png` (the shop).
 6. Judge it with the list below. Repair and `show` again until every answer is yes.
 7. Fill in `title` and `maker` in `piece.json`. Ask the maker whether it is all their own work, unless they have said so already, and only then set `own_work` to true. Run `pack`.
-8. Give them the ZIP in `send/` and this address: **https://loadedhotel.com/creators/send**. They sign in there with their hotel character and choose the file. In a cloud session, commit `send/<name>.zip` as well, so they can download it from their project.
+8. Give them the ZIP in `send/` and this address: **https://loadedhotel.com/creators/send**. They sign in there with their hotel character and choose the file. In the cloud, commit and push `send/` after the first good `draft`, after every `show` and after `pack`: the hotel's page shows those pictures, and its Send button takes the packed ones.
+
+**A line of furniture** is a set that belongs together: six to ten pieces, such as sofa, chair, table, lamp, rug, cabinet, plant and something nobody expects. Settle the family first and write it down: two or three materials, one main colour and one accent, one shape that returns in every piece (an arch, a scallop, a stepped foot), one light. Put those materials in one file, `furniture/<line>-style.py`, and copy that part to the top of each `design.py`, so they are truly the same. Make the largest piece first and finish it; the others follow it. Give every piece the same `"line"` in `piece.json`: they are shown, judged and sold together. Each needs an outline of its own; eight boxes with the same trim are not a line.
 
 Show the maker `beside.png`, not a description of it.
 
