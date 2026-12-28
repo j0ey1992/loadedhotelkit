@@ -110,7 +110,7 @@ class Tailor:
             t=bmesh.new()
             for o in group:t.from_mesh(o.data)
             bmesh.ops.remove_doubles(t,verts=t.verts,dist=.0004)
-            if len(group)>1:k._cap(t)
+            if len(group)>1 or not k.solid and group[0] in named:k._cap(t)  # one piece of that skin alone is open too
             t.normal_update()
             for v in t.verts:v.co+=v.normal*out
             m=bpy.data.meshes.new('t');t.to_mesh(m);t.free();bm.from_mesh(m);bpy.data.meshes.remove(m)

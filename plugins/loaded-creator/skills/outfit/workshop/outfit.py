@@ -17,7 +17,7 @@ sys.path.append(os.path.join(H,'..','..','furniture','workshop'))
 from progress import keep
 BODY=os.path.join(H,'..','body');ALWAYS=('Face','Ears','Muzzle','Nose','Chin','Mouth','Calm L','Calm brow L','Calm R','Calm brow R','Hands','Crown','Side locks','Chin locks','Nape','Crest','Tail')
 # What the hotel lets each kind hide. The same list stands in the hotel's own check.
-MAY={'top':['Resort jacket','Torso','Upper arms','Forearms','Cuffs','Neck','Belt'],'bottoms':['Palm shorts','Belt','Legs','Ankles'],'shoes':['Court trainers','Paws','Ankles'],'hat':[],'accessory':['Prism shades'],'body':[]}
+MAY={'top':['Resort jacket','Torso','Upper arms','Forearms','Cuffs','Neck','Belt'],'bottoms':['Palm shorts','Belt','Legs','Ankles'],'shoes':['Court trainers','Paws','Ankles'],'hat':['Crest'],'accessory':['Prism shades'],'body':[]}
 OWN={'top':('Resort jacket','Torso','Upper arms','Forearms','Cuffs'),'bottoms':('Palm shorts','Belt','Legs','Ankles'),'shoes':('Court trainers',),'hat':(),'accessory':('Prism shades',),'body':()}
 POSES=[('Walk',.25),('Walk',.75),('Sit',.5),('Wave',.3),('Dance',.3),('Dance',.7)]
 stop=lambda t:sys.exit('STOP: '+t)
@@ -75,9 +75,9 @@ def light():
                 S.cycles.device='GPU';break
         except Exception:pass
     return o
-def shot(cam,turn,f,size,n):
+def shot(cam,turn,f,size,n,up=.60):
     """turn 0 faces us; each step goes an eighth around him, seen a little from above like in the hotel."""
-    a=turn*math.pi/4-math.pi/2;d=Vector((math.cos(a)*math.cos(math.pi/6),math.sin(a)*math.cos(math.pi/6),.5));cam.location=Vector((0,0,.60))+d*6;cam.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+    a=turn*math.pi/4-math.pi/2;d=Vector((math.cos(a)*math.cos(math.pi/6),math.sin(a)*math.cos(math.pi/6),.5));cam.location=Vector((0,0,up))+d*6;cam.rotation_euler=d.to_track_quat('Z','Y').to_euler()
     R=bpy.context.scene.render;R.resolution_x=R.resolution_y=size;bpy.context.scene.cycles.samples=n;R.filepath=f;bpy.ops.render.render(write_still=True)
 def visible(k,own):
     all_=set(k.wear)|(own or set())
@@ -87,7 +87,7 @@ def visible(k,own):
     for o in k.made:o.hide_render=own is not None
 def through(k,A,p):
     """Where the body comes out through the cloth in a move: the share of covered skin that is outside it."""
-    pose(k,A,None,0);dg=bpy.context.evaluated_depsgraph_get();cover=[o for o in k.made if o.get('rim')];kin=[n for n in k.wear if n in('Torso','Upper arms','Forearms','Legs','Neck','Palm shorts','Belt','Hands') and not(n=='Hands' and getattr(k,'falls',None))];worst=[]
+    pose(k,A,None,0);dg=bpy.context.evaluated_depsgraph_get();cover=[o for o in k.made if o.get('rim')];kin=[n for n in k.wear if n in('Torso','Upper arms','Forearms','Legs','Neck','Palm shorts','Belt','Hands') and not(n=='Hands' and getattr(k,'falls',None)) and not(p.get('slot')=='bottoms' and n in('Hands','Forearms','Upper arms')) and p.get('slot') not in('hat','shoes')];worst=[]
     if not cover:return []
     def trees():
         dg=bpy.context.evaluated_depsgraph_get();dg.update();V=[];P=[]
@@ -131,6 +131,16 @@ def main(what,name,like='porter'):
         if not .95<=hi<=1.5:bad.append('a character is between .95 and 1.5 high; the Lion is 1.2')
         if abs(lo)>.02:bad.append(f'the feet stand at z {lo:.3f}; they belong on 0')
         if wide>.62:bad.append('it is too wide for one tile: keep it within .62 on each side')
+    if p['slot'] in('hat','accessory') and not k.whole:
+        q=[v.co for o in k.made for v in o.data.vertices];high=max((v.z*.866+math.hypot(v.x,v.y)*.5 for v in q),default=0)
+        print(f'{high:.2f} tall as the hotel sees it; 1.20 is the most')
+        if high>1.2:bad.append(f'it is too tall ({high:.2f}): the hotel cuts off everything over 1.20. Make it lower')
+        if p['slot']=='hat':
+            pose(k,A,None,0);eye={'lion':(.17,.046,1.0),'lioness':(.13,.045,1.055),'cub':(.24,.13,.93)}[p.get('for','lion')];dim=0
+            for o in k.made:
+                t=BVHTree.FromPolygons([v.co for v in o.data.vertices],[tuple(f.vertices) for f in o.data.polygons])
+                dim=max(dim,sum(1 for s in(-1,1) for u in(-.6,0,.6) if t.ray_cast(Vector((eye[0],eye[1]*s,eye[2])),Vector((math.cos(u)*.866,math.sin(u)*.866,.5)),1)[0]))
+            if dim>2:bad.append('the brim hides the eyes: the hotel looks down on us. Make the brim narrower in front, or tilt it up and back')
     for part,n,name2 in through(k,A,p):
         print(f'{n} through the cloth in {name2}: {part*100:.1f}%')
         if part>.05:bad.append(f'{n} comes through the cloth in {name2}. Put more room under it (out=) or hide {n} in outfit.json')
@@ -138,8 +148,8 @@ def main(what,name,like='porter'):
         cam=light();visible(k,None);rows=[[],[],[],[]]
         pose(k,A,'Idle',.1)
         for t in range(8):shot(cam,t,g(f'i{t}'),330,18);rows[0].append((g(f'i{t}'),'side %d'%t))
-        for i,(n,at) in enumerate(POSES):pose(k,A,n,at);shot(cam,.6,g(f'p{i}'),330,18);rows[1].append((g(f'p{i}'),n))
-        pose(k,A,'Sit',.5);shot(cam,3.4,g('p8'),330,18);rows[1].append((g('p8'),'Sit, behind'))
+        for i,(n,at) in enumerate(POSES):pose(k,A,n,at);shot(cam,.6,g(f'p{i}'),330,18,.50 if n=='Sit' else .60);rows[1].append((g(f'p{i}'),n))
+        pose(k,A,'Sit',.5);shot(cam,3.4,g('p8'),330,18,.50);rows[1].append((g('p8'),'Sit, behind'))
         # Raised arms from every side: here a sleeve shows whether it was cut right under the arm.
         up=[(n,at) for n,at in POSES if n in('Wave','Dance')]
         for i,(n,at) in enumerate((up[0],up[-1])):

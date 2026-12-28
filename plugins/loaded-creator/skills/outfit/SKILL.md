@@ -21,13 +21,15 @@ You cut clothes for the hotel's own Lion, on his real body with his real joints 
 
 Ask first who will wear it. `"for"` in `outfit.json` says whose body you cut on: `lion` (also Rook and Sola), `lioness` or `cub`. One package fits one body. For the same idea on another body make a second outfit and measure again: nothing carries over by scaling.
 
+- `examples/` also holds a whole set for the Lioness (`promenade-…`: trousers, boots, straw hat) and for the Cub (`harbour-…`: shorts, wellies, bobble hat). Read the one nearest to your idea.
 - Start from the example on that body: `new <name>` for the Lion, `new <name> conservatory` for the Lioness, `new <name> puddle` for the Cub.
 - Take heights from `k.at` and look where things land in `draft`. The numbers of the Lion are wrong on both.
 - The Lioness is slim and holds her arms close to her waist. The Cub is small under a very large head: collars, hoods and shoulder pieces hardly show, so put the idea in the front, the sleeves and the hem. His eyes are missing here, the hotel draws them.
+- Hats: the hotel looks down from above, so a brim that is fine from the front hides the eyes in the room. Keep it narrow in front or tilt it up and back, and stay under the height that `show` names; above it the hotel cuts it off. A closed hat for the Cub hides his `Crest`.
 - Coats, dresses and skirts: `k.skirt` makes one that hangs from the waist and swings with both legs. Sew hems, pockets and buttons on it with `hem`, `seam` and `patch`, then they move with it. Do not make a skirt from the legs with `flare`: it splits like trousers.
 - What each body has, for `hides`: the Lioness `Torso, Upper arms, Forearms, Neck, Palm shorts, Legs, Ankles, Court trainers`; the Cub `Torso, Upper arms, Forearms, Neck, Legs, Ankles, Paws`.
 
-`outfit.json`: `slot`, `for`, and `hides`: which parts of him the garment covers completely, so they are not drawn. For a top with long sleeves: `Resort jacket, Torso, Upper arms, Forearms, Cuffs`. With short sleeves leave out `Forearms` and `Cuffs`. Bottoms: `Palm shorts, Belt`, and `Legs, Ankles` when they are long. Shoes: `Court trainers`. A long jacket may also hide `Belt`. Something bare that you hide leaves a hole, so hide only what is covered. `"with":["<other outfit>"]` shows pieces of a set together; each is still packed by itself.
+`outfit.json`: `slot`, `for`, and `hides`: which parts of him the garment covers completely, so they are not drawn. For a top with long sleeves: `Resort jacket, Torso, Upper arms, Forearms, Cuffs`. With short sleeves leave out `Forearms` and `Cuffs`. Bottoms: `Palm shorts, Belt`, and `Legs` when they are long. Leave `Ankles`, and with short trousers `Legs` too: sitting down pulls the cloth up, and then the feet float or the legs are hollow. Look at both Sit pictures for that. Shoes: `Court trainers`. A long jacket may also hide `Belt`. Something bare that you hide leaves a hole, so hide only what is covered. `"with":["<other outfit>"]` shows pieces of a set together; each is still packed by itself.
 
 ## What makes clothes good here
 
