@@ -123,6 +123,26 @@ Every handler has about ten milliseconds. Compare each pair of moving things you
 
 **Remembering.** `Loaded.save({level:3,coins:120})` keeps up to 8000 letters for the person who plays; `Loaded.saved()` gives it back the next time, or null. With this a game can go on for days: levels, a collection, a house that grows. Check what comes back, because an older version of your game may have saved it. When a round ends the hotel shows the best scores of the week by itself, so give points that say something about how well somebody played.
 
+### Playing together
+
+```js
+Loaded.on("start",()=>Loaded.together({most:6}))          // a table for up to six; the next people get a new one
+Loaded.on("people",({people})=>{ /* somebody came or left */ })
+Loaded.on("message",({from,data})=>{ if(data.go)begin(data.seed) })
+Loaded.share({points:12,out:false})                       // the others see this in people()
+Loaded.send({hit:"p3"})                                   // once, to all the others
+const me=Loaded.people().find(p=>p.you)                   // {id,name,you,host,x,y,state}
+```
+
+The hotel draws the others and moves them; they walk through each other. Everything else is yours: each player's game runs on their own computer, and hears from the others about five times a second, a quarter of a second late.
+
+- **One decides.** Whatever must be the same for all (when it starts, where something falls, who has won) is decided by the `host` and sent. Send the plan ahead, not the moment: `{tiles:[[3,4],[7,2]],in:3}`, or one number as a seed from which every game works out the same round. Chance that each game throws for itself differs for everybody.
+- **You judge yourself.** Whether you were hit, fell or scored is decided by your own game, which is never late for you, and then shared.
+- **People leave.** When the host leaves, the next one is host and must be able to go on: keep the state of the round in what everybody knows. Somebody who comes in the middle watches until the next round; or the host closes the table with `Loaded.together({open:false})` and opens it again after.
+- **Alone it must be fun too.** Often nobody else is there. Start with one person, or let figures of your own play along, and let others drop in.
+- Put anything in the room that belongs to one player at their place with `Loaded.add`, and show every player's points where all can see them.
+- Try it: `node start/look.mjs out.png --two` opens two players side by side in one picture (clicks go to the one you click). Play a whole round with both.
+
 ### The hotel's own people
 
 Whoever plays walks around as themselves in the hotel. While you make it, you are a Lion; `"guest":"cub"` on the world lets you try another: `lion`, `lioness`, `dark-lion`, `cub`, `rook` or `sola`.

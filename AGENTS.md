@@ -55,6 +55,7 @@ Models for rooms and games are made in Blender with a Python script in `source/`
 - One clear goal, a real way to lose, and a reason to try again. It gets harder, or it changes. Not a quiz, no betting.
 - It is played physically: walk, throw, roll, steer, dodge, aim, catch. Things really move (see Moving things in `sdk/GUIDE.md`): what falls, falls; what rolls, rolls and has weight. Never act out movement with text or by jumping from tile to tile.
 - It feels good: a sound and something to see for every hit, a camera that shows the action, a countdown before the start. It works with a finger on a phone: `Loaded.buttons` gives large keys for thumbs. Progress can stay for the next visit with `Loaded.save`.
+- Played together is more fun, when the idea suits it: Playing together in `sdk/GUIDE.md`. It must work alone as well, and you try it with two players (`start/look.mjs --two`).
 - It is fair: every goal can be reached in the time given. Work that out, then play it from start to win, and from start to loss, in a real browser.
 - The room looks like the place where this would happen: its own painted walls and floor, dressed edges, open ground only where people play.
 - What is dangerous, what is safe and what can be won are different at a glance, by shape and light as well as colour. Few warnings, clearly placed, beat a floor full of them.

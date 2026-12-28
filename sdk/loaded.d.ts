@@ -15,6 +15,8 @@ type Look={dir?:number;pose?:''|'stand'|'walk'|'sit'|'wave'|'dance';x?:number;y?
   /** Disappears by itself after this many seconds. */ life?:number}
 type Ease='line'|'in'|'out'|'both'|'bounce'
 type Sound='tap'|'tick'|'coin'|'jump'|'land'|'hit'|'pins'|'roll'|'slide'|'whoosh'|'pop'|'splash'|'zap'|'go'|'win'|'lose'
+/** Somebody at the table. host: exactly one person, who decides what must be the same for everybody. state: what their game shared last. */
+type Partner={id:string;name:string;you:boolean;host:boolean;x:number;y:number;state:any}
 interface StudioEvents {
   start:{mode:'room'|'sprint'|'collect'|'custom';player:Tile}
   enter:Tile & {object:StudioObject|null}
@@ -29,6 +31,10 @@ interface StudioEvents {
   press:Touch; drag:Touch; release:Touch
   /** A key made with Loaded.buttons was pressed (down) or let go. */
   button:{id:string;down:boolean}
+  /** Somebody came to the table or left, or the host changed. */
+  people:{people:Partner[]}
+  /** Another player's game sent this with Loaded.send. */
+  message:{from:string;data:any}
 }
 declare const Loaded:{
   on<K extends keyof StudioEvents>(event:K,callback:(value:StudioEvents[K])=>void):()=>void
@@ -63,5 +69,13 @@ declare const Loaded:{
   save(value:unknown):boolean
   /** What was saved the last time, or null. */
   saved():any
+  /** Play with others, 2 to 12 at a table. They walk around by themselves, in their own clothes. The host can close the table for newcomers. */
+  together(how?:{most?:number;open?:boolean}):void
+  /** Everybody at the table, you as well. */
+  people():Partner[]
+  /** What the others may know about you: points, health, ready or not. Up to 1200 letters. The last one counts. */
+  share(state:any):void
+  /** One message to all the others, up to 600 letters. */
+  send(data:any):void
   sound(what:Sound,pitch?:number,loud?:number):void
 }
