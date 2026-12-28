@@ -65,7 +65,8 @@ Models for rooms and games are made in Blender with a Python script in `source/`
 
 - One idea, with a middle that catches the eye, a place to sit for several people, and clear paths. Leave no bare field of floor.
 - Its own painted walls and floor, with one thing on each wall that people remember.
-- At least two pieces of your own that belong together, beside pieces from the catalogue. Everybody can reach every seat.
+- At least two pieces of your own that belong together. Everybody can reach every seat.
+- Pieces from the catalogue are the hotel's shop furniture. They are free while building, but a published **room** comes without them: the maker buys them in the shop with credits and places them. So the room must look finished with your own pieces alone, and you tell the maker when you use one from the catalogue. (In a game they stay.)
 
 ## A large place
 
