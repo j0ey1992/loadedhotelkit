@@ -1,0 +1,13 @@
+{
+ "id": "aquarium",
+ "title": "Walnut cabinet aquarium",
+ "tiles": [
+  2,
+  1
+ ],
+ "height": 2.15,
+ "seat": false,
+ "states": 2,
+ "maker": "",
+ "own_work": false
+}

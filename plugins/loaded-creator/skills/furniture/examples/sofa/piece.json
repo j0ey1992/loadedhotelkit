@@ -1,0 +1,10 @@
+{
+ "id": "sofa",
+ "title": "Harbour sofa",
+ "tiles": [2, 1],
+ "height": 0.66,
+ "seat": true,
+ "states": 1,
+ "maker": "",
+ "own_work": false
+}

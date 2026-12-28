@@ -1,0 +1,10 @@
+{
+ "id": "plant",
+ "title": "Potted fern",
+ "tiles": [1, 1],
+ "height": 1.4,
+ "seat": false,
+ "states": 1,
+ "maker": "",
+ "own_work": false
+}

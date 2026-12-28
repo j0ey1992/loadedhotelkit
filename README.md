@@ -1,0 +1,40 @@
+# Make something for Loaded Hotel
+
+A game, a room, a character or a piece of furniture. You say what you want, Claude or ChatGPT builds it on your computer, and you watch it grow. You need no coding, and nothing to install yourself.
+
+![A room made with this kit](plugins/loaded-creator/skills/furniture/look/room.jpg)
+
+## Three steps
+
+1. **Open it.** Download this project (green *Code* button, then *Download ZIP*), unzip it, and double-click **Start here** (on a Mac: *Start here.command*). It sets everything up and asks you to sign in to your own Claude or ChatGPT. You need a paid Claude plan, or ChatGPT.
+2. **Say what you want.** For example: *A game where I catch glowing moths in a greenhouse.* A window opens and shows it. Play it, then say what to change.
+3. **Press Send to the hotel** in that window, once you are happy. We look at everything by hand. The answer comes on the same page.
+
+> **Early version.** Building and playing work now. Sending opens soon, so keep your folder until then.
+
+**Your computer warns you?** That happens with files from the internet that are new to it. Windows: *More info*, then *Run anyway*. Mac: *System Settings*, *Privacy & Security*, *Open Anyway*. On Linux run `bash start/begin.sh`.
+
+## Good to know
+
+- What you make stays yours. Use only your own ideas: no brands, films or other games.
+- The kit is free. The building uses the plan you have with Claude or ChatGPT, and big projects use more of it.
+- Nobody from the hotel will ever ask for your Claude or ChatGPT password.
+
+## For people who do code
+
+Open the folder in Claude Code or Codex yourself: `AGENTS.md` tells it how this works. `sdk/GUIDE.md` describes the format and the commands. You already use Blender? Put your `.blend` or `.glb` in the folder and ask for it to be brought in.
+
+Only the furniture workshop, as a plugin for your own projects:
+
+```
+claude plugin marketplace add <this project on GitHub>
+claude plugin install loaded-creator@loaded-hotel-creators
+```
+
+With Codex: `codex plugin marketplace add <this project on GitHub>`, then `/plugins`.
+
+## What is allowed
+
+Use this kit to make things for Loaded Hotel. It is not for building another hotel, game world or website, and the hotel's furniture and characters may not be used elsewhere. The hotel itself is not in here. The full text is in [LICENSE.md](LICENSE.md).
+
+Features Loaded Lions™ characters by Crypto.com. This is an independent fan-made project. It is not affiliated with, endorsed by, or sponsored by Crypto.com.

@@ -1,0 +1,10 @@
+{
+ "id": "lamp",
+ "title": "Reading lamp",
+ "tiles": [1, 1],
+ "height": 1.9,
+ "seat": false,
+ "states": 2,
+ "maker": "",
+ "own_work": false
+}

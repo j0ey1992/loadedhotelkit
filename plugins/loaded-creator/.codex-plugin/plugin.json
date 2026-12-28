@@ -1,0 +1,21 @@
+{
+  "name": "loaded-creator",
+  "version": "0.1.0",
+  "description": "Design furniture for Loaded Hotel in the hotel's own style, see it beside the hotel's furniture, check it and pack it to send in.",
+  "author": { "name": "Loaded Hotel", "url": "https://loadedhotel.com" },
+  "homepage": "https://loadedhotel.com",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["furniture", "blender", "isometric", "game-art"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Loaded Hotel Creator",
+    "shortDescription": "Design hotel furniture",
+    "longDescription": "Describe a sofa, a lamp or a table. Your assistant builds it as a real Blender model in the hotel's own style, draws it from every side with guests on the seats, puts it beside the hotel's furniture so you can judge it, checks it and packs it.",
+    "developerName": "Loaded Hotel",
+    "category": "Design",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": ["Make a green velvet armchair for my hotel room.", "Turn my Blender model into hotel furniture.", "Check my lamp and repair what is wrong."],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}

@@ -1,0 +1,6 @@
+out/
+__pycache__/
+builds/
+*.blend1
+*.blend2
+.loaded-*.tmp

@@ -1,0 +1,366 @@
+{
+  "templates": {
+    "club": {
+      "title": "Neon Arcade",
+      "hint": "Rooftop social room",
+      "icon": "joystick"
+    },
+    "sprint": {
+      "title": "Skyline Sprint",
+      "hint": "Hazards, checkpoints and a finish",
+      "icon": "flag"
+    },
+    "collect": {
+      "title": "Crystal Cove",
+      "hint": "Timed collection game",
+      "icon": "gem"
+    },
+    "lounge": {
+      "title": "The Listening Room",
+      "hint": "Piano lounge with a city view",
+      "icon": "piano"
+    },
+    "custom": {
+      "title": "Light Chase",
+      "hint": "Custom JavaScript challenge",
+      "icon": "code-xml"
+    },
+    "blank": {
+      "title": "Blank room",
+      "hint": "Start with a floor and a spawn",
+      "icon": "grid-3x3"
+    }
+  },
+  "modes": {
+    "room": "Social room",
+    "sprint": "Sprint",
+    "collect": "Crystal hunt",
+    "custom": "Scripted game"
+  },
+  "palettes": [
+    "midnight",
+    "sunset",
+    "coast",
+    "honey"
+  ],
+  "surfaces": [
+    "panel",
+    "marble",
+    "plank",
+    "grid",
+    "checker",
+    "stone"
+  ],
+  "pieces": {
+    "arcade": {
+      "name": "Arcade cabinet",
+      "group": "Arcade",
+      "width": 1,
+      "depth": 1,
+      "height": 1.9,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "racer": {
+      "name": "Racing rig",
+      "group": "Arcade",
+      "width": 1,
+      "depth": 2,
+      "height": 0.65,
+      "seat": true,
+      "walk": false,
+      "light": false
+    },
+    "jukebox": {
+      "name": "Jukebox",
+      "group": "Arcade",
+      "width": 1,
+      "depth": 1,
+      "height": 1.7,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "pinball": {
+      "name": "Pinball",
+      "group": "Arcade",
+      "width": 1,
+      "depth": 2,
+      "height": 1.55,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "dance": {
+      "name": "Dance machine",
+      "group": "Arcade",
+      "width": 2,
+      "depth": 2,
+      "height": 2.1,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "airHockey": {
+      "name": "Air hockey",
+      "group": "Arcade",
+      "width": 2,
+      "depth": 3,
+      "height": 0.8,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "blue": {
+      "name": "Blue arcade",
+      "group": "Arcade",
+      "width": 1,
+      "depth": 1,
+      "height": 1.9,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "roadster": {
+      "name": "Roadster",
+      "group": "Arcade",
+      "width": 4,
+      "depth": 2,
+      "height": 0.95,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "decks": {
+      "name": "DJ console",
+      "group": "Arcade",
+      "width": 3,
+      "depth": 1,
+      "height": 1.2,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "sofa": {
+      "name": "Grand sofa",
+      "group": "Lounge",
+      "width": 3,
+      "depth": 1,
+      "height": 0.65,
+      "seat": true,
+      "walk": false,
+      "light": false
+    },
+    "piano": {
+      "name": "Salon grand",
+      "group": "Lounge",
+      "width": 3,
+      "depth": 2,
+      "height": 1.3,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "chair": {
+      "name": "Club chair",
+      "group": "Lounge",
+      "width": 1,
+      "depth": 1,
+      "height": 0.65,
+      "seat": true,
+      "walk": false,
+      "light": false
+    },
+    "table": {
+      "name": "Coffee table",
+      "group": "Lounge",
+      "width": 2,
+      "depth": 1,
+      "height": 0.45,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "bar": {
+      "name": "Bar counter",
+      "group": "Lounge",
+      "width": 3,
+      "depth": 1,
+      "height": 1.15,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "stool": {
+      "name": "Bar stool",
+      "group": "Lounge",
+      "width": 1,
+      "depth": 1,
+      "height": 0.8,
+      "seat": true,
+      "walk": false,
+      "light": false
+    },
+    "lamp": {
+      "name": "Floor lamp",
+      "group": "Lounge",
+      "width": 1,
+      "depth": 1,
+      "height": 1.85,
+      "seat": false,
+      "walk": false,
+      "light": true
+    },
+    "shelves": {
+      "name": "Bookshelf",
+      "group": "Lounge",
+      "width": 1,
+      "depth": 1,
+      "height": 1.9,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "booth": {
+      "name": "Velvet booth",
+      "group": "Lounge",
+      "width": 3,
+      "depth": 1,
+      "height": 0.65,
+      "seat": true,
+      "walk": false,
+      "light": false
+    },
+    "palm": {
+      "name": "Salon palm",
+      "group": "Garden",
+      "width": 1,
+      "depth": 1,
+      "height": 1.45,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "pool": {
+      "name": "Infinity pool",
+      "group": "Garden",
+      "width": 6,
+      "depth": 7,
+      "height": 0.12,
+      "seat": false,
+      "walk": true,
+      "light": false
+    },
+    "plunge": {
+      "name": "Plunge pool",
+      "group": "Garden",
+      "width": 3,
+      "depth": 3,
+      "height": 0.12,
+      "seat": false,
+      "walk": true,
+      "light": false
+    },
+    "plant": {
+      "name": "Green fern",
+      "group": "Garden",
+      "width": 1,
+      "depth": 1,
+      "height": 1.45,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "light": {
+      "name": "Garden light",
+      "group": "Garden",
+      "width": 1,
+      "depth": 1,
+      "height": 2.2,
+      "seat": false,
+      "walk": false,
+      "light": true
+    },
+    "tree": {
+      "name": "Island palm",
+      "group": "Garden",
+      "width": 2,
+      "depth": 2,
+      "height": 5.25,
+      "seat": false,
+      "walk": false,
+      "light": false
+    },
+    "bench": {
+      "name": "Park bench",
+      "group": "Garden",
+      "width": 1,
+      "depth": 2,
+      "height": 0.65,
+      "seat": true,
+      "walk": false,
+      "light": false
+    },
+    "spawn": {
+      "name": "Spawn",
+      "group": "Gameplay",
+      "width": 1,
+      "depth": 1,
+      "height": 0,
+      "seat": false,
+      "walk": true,
+      "light": false
+    },
+    "crystal": {
+      "name": "Crystal",
+      "group": "Gameplay",
+      "width": 1,
+      "depth": 1,
+      "height": 0,
+      "seat": false,
+      "walk": true,
+      "light": false
+    },
+    "finish": {
+      "name": "Finish",
+      "group": "Gameplay",
+      "width": 1,
+      "depth": 1,
+      "height": 0,
+      "seat": false,
+      "walk": true,
+      "light": false
+    },
+    "hazard": {
+      "name": "Hazard",
+      "group": "Gameplay",
+      "width": 1,
+      "depth": 1,
+      "height": 0,
+      "seat": false,
+      "walk": true,
+      "light": false
+    },
+    "checkpoint": {
+      "name": "Checkpoint",
+      "group": "Gameplay",
+      "width": 1,
+      "depth": 1,
+      "height": 0,
+      "seat": false,
+      "walk": true,
+      "light": false
+    },
+    "model": {
+      "name": "Blender model",
+      "group": "Models",
+      "width": 1,
+      "depth": 1,
+      "height": 1,
+      "seat": false,
+      "walk": false,
+      "light": false
+    }
+  }
+}

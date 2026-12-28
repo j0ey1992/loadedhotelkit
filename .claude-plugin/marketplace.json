@@ -1,0 +1,6 @@
+{
+  "name": "loaded-hotel-creators",
+  "description": "Make things for Loaded Hotel",
+  "owner": { "name": "Loaded Hotel" },
+  "plugins": [{ "name": "loaded-creator", "description": "Design furniture for Loaded Hotel in the hotel's own style.", "source": "./plugins/loaded-creator" }]
+}

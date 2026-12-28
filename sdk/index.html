@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<title>Loaded Studio</title>
+<link rel="stylesheet" href="player.css">
+<script defer src="loaded-hotel-sdk.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="player.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main id="game">
+<canvas tabindex="0" id="room" aria-label="Room. Click to walk or use the arrow keys."></canvas>
+<header><h1>Loading…</h1><div id="score"></div><button id="again" title="Restart (R)" aria-label="Restart">↻</button></header>
+<div id="notice" role="status"></div>
+<button id="home" hidden>Fit room</button>
+<footer><span>Click to walk or interact · WASD to move · R to restart</span><span>Tap to move · Pinch to zoom · Drag to pan</span></footer>
+<section id="result" hidden><span id="mode"></span><h2></h2><p></p><button id="restart">Play again</button></section>
+</main>
+</body>
+</html>

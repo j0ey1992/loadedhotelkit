@@ -1,0 +1,123 @@
+# Loaded Studio creator guide
+
+## Open your project
+
+Extract the whole Creator Kit. Start in the folder containing `world.json` and `game.js`. Choose **Start with Codex** or **Start with Claude Code**. The official CLI handles sign-in for your own eligible subscription. For a terminal, use Node.js 22.18 or newer and run `node sdk/loaded.mjs start codex` or `node sdk/loaded.mjs start claude`. You can also open the project folder in your own coding tool. AGENTS.md and CLAUDE.md explain the workflow. No plugin or API key is required.
+
+Give the tool a goal you can test. For example, “Turn the workshop into a sunset race. Add three checkpoints, a finish on the roof and a chair in the viewing area. Let me play as Skipper. Test it and package it for review.”
+
+Use the trusted kit from [Loaded Studio](https://loadedhotel.com/studio). Import another creator's `.loaded` project through Studio or with your own copy of the CLI. Never run executable files or terminal commands supplied by strangers. The CLI has all its dependencies bundled.
+
+## Build and play
+
+Run the following commands from your project folder.
+
+| After `node sdk/loaded.mjs` | What happens |
+| --- | --- |
+| `status` | Check for Blender and the two official coding tools |
+| `init sprint ../my-course "Sky Run"` | Create a separate project in a new or empty directory |
+| `import file.loaded ../my-copy` | Make an editable local copy of a project |
+| `catalog` | List stock props, dimensions, finishes, lighting and collision data |
+| `inspect` | See the world, revision, stable object IDs and referenced models |
+| `patch changes.json` | Validate changes together and update world.json |
+| `check` | Check the layout, models, syntax and build size |
+| `test` | Simulate the built-in route to the goal, crystals, seat or accessible tile |
+| `model beacon` | Create source/beacon.blend if missing and export assets/beacon.glb in Blender |
+| `blender velvet` | Open an editable source with the Send to Studio control |
+| `avatar skipper` | Play as assets/skipper.glb. Use `avatar off` to return to the default |
+| `preview --open` | Open a local player with the same rules engine as the review page |
+| `package --open` | Write a .loaded file and open the submission page. You decide whether to upload |
+| `share` | Save an editable copy for another creator |
+| `build` | Export a standalone browser ZIP for a trusted local game |
+| `draft` | Export a legacy data-only layout limited to stock items and native rules |
+
+Templates include `workshop`, `character`, `furniture`, `club`, `lounge`, `sprint`, `collect`, `custom` and `blank`. Each export goes into a new directory under `builds`. Play by clicking a tile, using WASD or the arrow keys, or touching the floor. Click objects to interact. Press R to restart. Try your own game all the way through. The route test cannot check custom logic.
+
+## World format
+
+Use the generated world as the complete example. The format is `loaded-studio/1`. The title has up to 64 characters, description 240 and slug 48 lowercase letters, digits and single separating hyphens, starting with a letter. The editable floor is an array of 5–32 strings in `rows`. Each row has the same width, 5–32 characters. A digit is a floor level. Use `x` for air. Include at least 12 tiles. X grows down-right, Y down-left, height up. One tile projects to 64 × 32 pixels and each level rises 32 pixels. Cardinal neighbours with up to one level of difference connect.
+
+Choose `midnight`, `sunset`, `honey` or `coast` for palette. Pick `panel`, `marble`, `plank`, `grid`, `checker` or `stone` for surface. Set skyline true or false. `shell` names the painted walls and floor (`assets/room.glb`), which replace palette, surface and skyline. Set seconds between 15 and 900 and crystal points between 1 and 1000. In `room` there is no time limit. In `sprint` reach any finish for 100 points. In `collect` take each crystal once. The `custom` mode uses JavaScript to decide the outcome. A hazard resets position to the last checkpoint or spawn.
+
+Each of the 160 possible objects needs a unique lowercase id, kind, display name, integer x and y, and rot of 0, 2, 4 or 6. The position is the minimum X and Y of its footprint. Rotation 2 or 6 swaps width and depth. A piece needs clear level tiles. Leave space to reach seats. Lights can use `on`. Keep exactly one spawn. For a native draft keep it on an edge with a free tile just inside. The native game compiler supports up to 32 crystals and 8 checkpoints.
+
+To change only part of a world, put fields and optional ordered edits in changes.json. All edits apply together. Use `place`, `move`, `rotate`, `remove`, `spawn`, `paint` or `clear`. Clear keeps the spawn. Paint uses level -1 to remove a tile. Move, rotate and remove refer to an existing ID.
+
+```json
+{
+  "palette": "sunset",
+  "surface": "marble",
+  "edits": [
+    {"op":"place","kind":"blue","id":"high-score","x":2,"y":1,"rot":4},
+    {"op":"place","kind":"palm","x":1,"y":1},
+    {"op":"rotate","id":"high-score","rot":2}
+  ]
+}
+```
+
+## Actions and chat
+
+Object actions also work in chat drafts. Use the `action` edit with an existing object ID or supply a trigger on a `place` edit. Set trigger to null on an action edit to remove it.
+
+```json
+{
+  "edits": [
+    {"op":"action","id":"arcade-1","trigger":{"when":"interact","points":10,"say":"Secret key found","once":true}},
+    {"op":"action","id":"jukebox-1","trigger":{"when":"interact","needs":10,"win":true,"say":"You unlocked the roof!"}}
+  ]
+}
+```
+
+Use `interact` for clicks or `enter` when stepping onto a walkable piece or seat. An action can show a message (`say`), award or deduct points (`points`), require a minimum score (`needs`), toggle a light by ID (`switch`), move the player to a clear tile (`warp` with x and y), run just once (`once`) or win (`win`). Built-in movement and objective rules run first. Use a social room for an untimed puzzle. A route test does not solve custom logic.
+
+To create in chat, connect `https://loadedhotel.com/api/loaded-studio/mcp` as a no-auth custom connector in ChatGPT or Claude. Ask for a draft, play the returned link and save a .loaded file. Use Studio's Copy design link to edit a stock design in chat. The design and messages are visible to anyone with the link. Keep private work, custom scripts and local models in the project folder.
+
+## Game scripts
+
+Set `category` to `game` and `mode` to `custom` for a scripted game. Subscribe to events in game.js at file scope. The Studio player runs ordinary synchronous JavaScript in a separate WebAssembly runtime with time, memory and command limits. The available interface is `Loaded`. There is no DOM, canvas, file access, network, imports or browser timer service. Use `tick` for elapsed time. Keep handlers short. See sdk/loaded.d.ts for callback data and types.
+
+Place an arcade cabinet and a light, then try this in game.js.
+
+```js
+const light = Loaded.objects().find(o => o.kind === "light")
+Loaded.on("start", () => Loaded.say("Find the arcade cabinet"))
+Loaded.on("interact", ({object}) => {
+  if (object.kind !== "arcade") return
+  if (light) Loaded.light(light.id, true)
+  Loaded.addScore(100)
+  Loaded.finish("Power restored!")
+})
+```
+
+Use Loaded.walk and Loaded.teleport to move to accessible coordinates. Loaded.state reports time and score. Local play is unranked. An exported standalone ZIP is a separate browser build. Only open a ZIP if you trust its source.
+
+## Characters and furniture
+
+Use Blender 4.3 or newer for editing. Each character or piece has a file in `assets` and can have an editable Blender scene in `source`. Open `node sdk/loaded.mjs blender skipper` or `node sdk/loaded.mjs blender velvet` in the workshop. The first edit creates the .blend from its GLB. Use **Send to Studio** in Blender or save the .blend and run `node sdk/loaded.mjs model velvet`. The original Python models are in `sdk/examples.py`. Copy any source you want to change into your own project files.
+
+For a character, set `"avatar":"skipper"` on the world to select assets/skipper.glb. It replaces the local player in this creation. A static character works. For animated walks and sitting, use separate objects with the same joint origins and names as the Skipper example, including LS_Hip_L, LS_Knee_L and LS_Shoulder_L and the matching _R parts. The kit poses those groups for each direction.
+
+Add a piece to the `objects` array using a free tile. Width and depth are each 1–8 tiles. Height is 0.1–10 levels. Use `solid:true` on seats and set the sitting surface in levels with `seatHeight`. Omit seatHeight for a regular prop. The velvet chair uses separate LS_SeatLeft, LS_SeatRight and LS_SeatBack groups for the seat layers. Check the empty and occupied result from all four sides.
+
+```json
+{"id":"velvet-2","name":"Reading chair","kind":"model","model":"velvet","x":2,"y":2,"rot":4,"width":1,"depth":1,"height":1.5,"seatHeight":0.56,"solid":true}
+```
+
+Keep floor contact at Z = 0 and use one Blender unit per tile. Export binary glTF 2 with embedded PNG or JPEG textures and applied modifiers. Remove external references, mesh compression, rigs and animation tracks. The renderer uses four orthographic views. Each GLB can be up to 12 MiB and together the referenced models can be up to 20 MiB. Game scripts have a 256 KiB limit. Static builds are limited to 32 MiB.
+
+## Submit for review
+
+Set `category` on the world or choose it once with `node sdk/loaded.mjs package character`. The package command prints a path to a file of up to 30 MiB and a review link. Only the world, game.js and referenced GLBs travel together. Anyone who can play a published project may see this data, including any embedded metadata. Keep private details out. Blender sources, briefs, chat history, credentials, the SDK and unrelated files stay on your computer.
+
+| Category | After approval |
+| --- | --- |
+| `room` | Open a shared hotel room. Use room mode. |
+| `game` | Play a native multiplayer sprint or crystal hunt with the stock script and no custom triggers. A custom script or action opens in the individual Studio player with a shared hotel lobby. |
+| `character` | Play as your character in a showcase. Use room mode and set avatar. |
+| `furniture` | Try your original model in a showcase. Use room mode and include a placed model. |
+
+Include the same models in any rooms or games you author. Shared rooms preserve hotel identities. A showcase does not change anyone’s account, wardrobe, inventory or shop listings.
+
+Sign in with a saved hotel account at [Loaded Studio](https://loadedhotel.com/studio#submit). Choose your .loaded file, play the preview, confirm the rights to all included content and send for approval. Follow **My submissions** for feedback. For changes, edit the original project, test it and package it again.
+
+Find approved projects in **Rooms → By players → Loaded Studio**. Inside a shared Studio room, use **Play in Loaded Studio** in the room menu for the playable version.

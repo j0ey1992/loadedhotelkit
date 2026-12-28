@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": ["Bash(node sdk/loaded.mjs:*)", "Bash(python plugins/loaded-creator/skills/furniture/workshop/loaded.py:*)", "Bash(python3 plugins/loaded-creator/skills/furniture/workshop/loaded.py:*)", "PowerShell(node sdk/loaded.mjs:*)", "PowerShell(python plugins/loaded-creator/skills/furniture/workshop/loaded.py:*)"],
+    "deny": ["Edit(sdk/**)", "Edit(start/**)", "Edit(plugins/**)", "Read(~/.ssh/**)"]
+  }
+}

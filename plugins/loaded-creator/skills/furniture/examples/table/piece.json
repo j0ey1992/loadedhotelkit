@@ -1,0 +1,10 @@
+{
+ "id": "table",
+ "title": "Walnut side table",
+ "tiles": [1, 1],
+ "height": 0.75,
+ "seat": false,
+ "states": 1,
+ "maker": "",
+ "own_work": false
+}

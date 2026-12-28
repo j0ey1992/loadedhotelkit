@@ -1,0 +1,11 @@
+Loaded Studio creator kit
+Copyright Loaded Hotel. All rights reserved.
+
+You may use this kit, free of charge, to make, test and send work for Loaded Hotel.
+Your own models, code and pictures stay yours.
+You may not use the kit or any part of it to build, run or offer another hotel,
+virtual world, creator platform or website, and you may not reuse the hotel's
+furniture, characters, pictures, player or name anywhere else.
+Third-party libraries and fonts retain their own terms in sdk/NOTICES.txt.
+The Loaded Lions name and logo belong to Crypto.com and are used under the
+Loaded Lions Open License v1.0, which applies to them directly.
