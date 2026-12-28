@@ -1,0 +1,29 @@
+---
+name: outfit
+description: Make clothes for My look in Loaded Hotel (tops, bottoms, shoes, hats, glasses and jewellery) on the hotel's real 3D character. Use when somebody wants an outfit, a jacket, a costume, a hat or shoes for their hotel character.
+---
+
+# Clothes for My look
+
+You cut clothes for the hotel's own Lion, on his real body with his real joints and moves. What you make is worn in the hotel exactly as you see it here. `level.jpg`: above a jacket made with this workshop, below one of the hotel's own. That is the level.
+
+`F=plugins/loaded-creator/skills/outfit/workshop/outfit.py` and `L=plugins/loaded-creator/skills/furniture/workshop/loaded.py`
+
+1. `python $L start` once (fetches Blender). `python $L run $F new <name>` makes `outfits/<name>` from the example. Read its `design.py` and the top of `workshop/tailor.py`: all the tools are there.
+2. Settle the idea in one sentence first: who wears this, and what do you remember it by? One garment per outfit file, in one slot: `top`, `bottoms`, `shoes`, `hat` or `accessory`. A set is several outfits that share colours and details.
+3. Write your own `design.py`. Do not keep the example's colours, buttons or lapels.
+4. `python $L run $F draft <name>` shows front and back in seconds. Open the picture, improve, repeat. Expect at least five rounds.
+5. `python $L run $F show <name>` shows eight sides, all moves, and the hotel's own clothes beside yours. Repair what it reports. Then look for yourself, very closely: cut the picture up and enlarge it.
+6. `python $L run $F pack <name>` writes the file the hotel takes.
+
+`outfit.json`: `slot`, and `hides`: which parts of him the garment covers completely, so they are not drawn. For a top with long sleeves: `Resort jacket, Torso, Upper arms, Forearms, Cuffs`. With short sleeves leave out `Forearms` and `Cuffs`. Bottoms: `Palm shorts, Belt`, and `Legs, Ankles` when they are long. Shoes: `Court trainers`. Something bare that you hide leaves a hole, so hide only what is covered.
+
+## What makes clothes good here
+
+- **A shape of its own.** Seen as a black shadow it must differ from a plain shirt: a wide collar, a cape, a long coat, big cuffs, a hood. Use `flare` and several layers.
+- **He is drawn about 130 pixels high.** Buttons under 1 cm and lines under 2.5 mm vanish. Few, large, clear details, each in the right place, beat many small ones.
+- **Two or three colours, one of them light or metal**, and a clear difference between them. Different materials: wool, leather, silk, metal.
+- **Tailoring.** Lapels or a collar, an opening with buttons or a zip, cuffs, pockets, a hem, seams on the back. The back is seen as often as the front.
+- **Room to move.** Look at sitting, waving and dancing: nothing comes through, no sleeve collapses, no hard part floats. Hard parts at the shoulder follow the cloth, hats go on `bone='Head'`.
+- His mane covers the shoulders and the neck down to about z .80. Details there are not seen.
+- No brands, no clubs, no film characters, no printed words from others.

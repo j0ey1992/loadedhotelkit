@@ -7,6 +7,14 @@ type StudioObject = Tile & {
   trigger?:{when:'enter'|'interact';say?:string;once?:boolean;points?:number;needs?:number;win?:boolean;switch?:string;warp?:Tile}
   model?:string; width?:number; depth?:number; height?:number; solid?:boolean; seatHeight?:number
 }
+type Touch={x:number;y:number;sx:number;sy:number}
+/** x and y are tiles and may be fractions. z is height in levels. tilt is degrees, turning around its foot on the screen. */
+type Person='lion'|'lioness'|'dark-lion'|'cub'|'rook'|'sola'
+type Look={dir?:number;pose?:''|'stand'|'walk'|'sit'|'wave'|'dance';x?:number;y?:number;z?:number;scale?:number;tilt?:number;alpha?:number;rot?:0|2|4|6
+  color?:string;text?:string;on?:boolean;shadow?:boolean;
+  /** Disappears by itself after this many seconds. */ life?:number}
+type Ease='line'|'in'|'out'|'both'|'bounce'
+type Sound='tap'|'tick'|'coin'|'jump'|'land'|'hit'|'pins'|'roll'|'slide'|'whoosh'|'pop'|'splash'|'zap'|'go'|'win'|'lose'
 interface StudioEvents {
   start:{mode:'room'|'sprint'|'collect'|'custom';player:Tile}
   enter:Tile & {object:StudioObject|null}
@@ -15,6 +23,10 @@ interface StudioEvents {
   keyup:{key:string}
   tick:{dt:number;elapsed:number}
   finish:{score:number;elapsed:number;outcome:'won'|'timeout'}
+  /** A timed move of this thing is done. */
+  arrived:{id:string}
+  /** Only after Loaded.control({pointer:true}). x and y: the spot on the floor, between tiles too. sx and sy: on the screen, -1 to 1. */
+  press:Touch; drag:Touch; release:Touch
 }
 declare const Loaded:{
   on<K extends keyof StudioEvents>(event:K,callback:(value:StudioEvents[K])=>void):()=>void
@@ -26,4 +38,22 @@ declare const Loaded:{
   teleport(x:number,y:number):boolean
   walk(x:number,y:number):boolean
   finish(message?:string):void
+  /** Brings something in. what: the id of an object or stock piece of the world, or 'ball','disc','ring','spark','beam','text'. Up to 240 at a time. */
+  add(id:string,what:string,look?:Look):void
+  /** At once, or gliding there in some seconds (then 'arrived' comes). */
+  move(id:string,look:Look,seconds?:number,ease?:Ease):void
+  remove(id:string):void
+  clear():void
+  where(id:string):{x:number;y:number;z:number;scale:number;tilt:number;alpha:number;moving:boolean}|null
+  /** Takes an object of the room away (its tiles become free), or puts it back with false. */
+  hide(id:string,hidden?:boolean):void
+  /** near 1 is the whole room, 2 twice as close. follow: a thing, or 'player'. null: back to the whole room. */
+  camera(look:{x?:number;y?:number;z?:number;near?:number;follow?:string}|null,seconds?:number):void
+  /** Hide the player, change the walking speed, or put the body anywhere (x,y,z; undefined gives it back to its tile). dir 0 to 7. */
+  player(look:{hidden?:boolean;speed?:number;x?:number;y?:number;z?:number;dir?:number}):void
+  /** walk false: tiles and keys no longer move the player. pointer true: presses and drags come to your game. */
+  control(how:{walk?:boolean;pointer?:boolean}):void
+  /** Text on the screen: a large word in the middle, or a small one at a side. Empty text takes it away. */
+  show(where:'big'|'left'|'right'|'low',text?:string):void
+  sound(what:Sound,pitch?:number,loud?:number):void
 }

@@ -28,13 +28,14 @@ If the variable `CLAUDE_CODE_REMOTE` is `true` (they opened this from the hotel'
 | A game | `world.json` (category `game`), `game.js` | `sdk/GUIDE.md` and A good game below |
 | A room | `world.json` (category `room`, mode `room`) | `sdk/GUIDE.md` and A good room below |
 | A character | `assets/<id>.glb` and `world.json` (category `character`, `avatar`) | `sdk/GUIDE.md` and A good character below |
+| Clothes for their hotel character (My look) | `outfits/<name>` | `plugins/loaded-creator/skills/outfit/SKILL.md`, from start to end |
 | A piece of furniture for the shop | `furniture/<name>` | `plugins/loaded-creator/skills/furniture/SKILL.md`, from start to end |
 
 A new project holds a small sample. Replace it, do not leave parts of it in their work. The commands are in `sdk/GUIDE.md`: `node sdk/loaded.mjs catalog | check | test | preview | package`.
 
 ## The look
 
-Everything stands in a hotel with a polished isometric look: strong sculpted shapes, rich materials that differ from each other, soft light, dark contact shadows. First open `plugins/loaded-creator/skills/furniture/look/right-and-wrong.jpg` and `hotel.jpg` beside it. Then `room.jpg` in the same folder: a whole room made with this kit. They show the level, and what the hotel refuses. Plain boxes with a colour are refused.
+Everything stands in a hotel with a polished isometric look: strong sculpted shapes, rich materials that differ from each other, soft light, dark contact shadows. First open `plugins/loaded-creator/skills/furniture/look/right-and-wrong.jpg` and `hotel.jpg` beside it. Then `level.jpg` in the same folder: four of the hotel's best rooms. That is the level to reach: one strong idea, light with a direction, floors that shine or have a grain, furniture that belongs together, something alive in every corner. `room.jpg` in the same folder: a whole room made with this kit. They show the level, and what the hotel refuses. Plain boxes with a colour are refused.
 
 Models for rooms, games and characters are made in Blender with a Python script in `source/`. Nobody has to install it: `python plugins/loaded-creator/skills/furniture/workshop/loaded.py start` fetches it once (`python3` on Mac and Linux). Then `… loaded.py run source/<name>.py` runs your script, which ends with `bpy.ops.export_scene.gltf(filepath='assets/<id>.glb', export_apply=True)`. `sdk/examples.py` shows two finished ones.
 
@@ -45,13 +46,14 @@ Models for rooms, games and characters are made in Blender with a Python script 
 3. `… loaded.py room --draft` takes seconds. Look, improve, repeat. Then `… loaded.py room` paints the finished one (one to three minutes) and connects it to the world.
 4. Paint it again whenever `rows` changes. Things people click, sit on or walk around are objects, never painted into the picture. Things that hang on or stand against the two back walls belong in the picture.
 
-**Looking.** `node start/look.mjs out.png --do "w*4 tap:640,400 wait:1 shot:second.png"` opens the room in a browser, plays those steps and takes the pictures. `--size 390x800` shows a phone. Use it instead of writing your own. Without a graphics card it is slow: run one at a time.
+**Looking.** `node start/look.mjs out.png --do "w*4 tap:640,400 wait:1 shot:second.png"` opens the room in a browser, plays those steps and takes the pictures. `drag:640,600>600,300` presses, moves and lets go. `--size 390x800` shows a phone. Use it instead of writing your own. Without a graphics card it is slow: run one at a time.
 
 ## A good game
 
 - The first ten seconds explain it: one short sentence on screen, and the first thing to do is close by.
 - One clear goal, a real way to lose, and a reason to try again. It gets harder, or it changes. Not a quiz, no betting.
-- It is played by walking, clicking and timing in the room. It works with a finger on a phone.
+- It is played physically: walk, throw, roll, steer, dodge, aim, catch. Things really move (see Moving things in `sdk/GUIDE.md`): what falls, falls; what rolls, rolls and has weight. Never act out movement with text or by jumping from tile to tile.
+- It feels good: a sound and something to see for every hit, a camera that shows the action, a countdown before the start. It works with a finger on a phone.
 - It is fair: every goal can be reached in the time given. Work that out, then play it from start to win, and from start to loss, in a real browser.
 - The room looks like the place where this would happen: its own painted walls and floor, dressed edges, open ground only where people play.
 - What is dangerous, what is safe and what can be won are different at a glance, by shape and light as well as colour. Few warnings, clearly placed, beat a floor full of them.

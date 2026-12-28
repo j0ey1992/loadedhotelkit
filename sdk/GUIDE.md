@@ -91,6 +91,48 @@ Loaded.on("interact", ({object}) => {
 
 Use Loaded.walk and Loaded.teleport to move to accessible coordinates. Loaded.state reports time and score. Local play is unranked. An exported standalone ZIP is a separate browser build. Only open a ZIP if you trust its source.
 
+### Moving things
+
+A game is not limited to walking over tiles. `Loaded.add` brings something in at any point, `Loaded.move` moves it at once or glides it there, `Loaded.remove` takes it away. It can be a model of your own, a stock piece or a simple shape. Everything has a height, a shadow on the floor and its own place in front of or behind the furniture.
+
+Put models that are not in the room at the start in `stock` on the world: the same fields as `objects`, up to 40. Their x and y are ignored. Add as many copies of one piece as you need, up to 240 things at a time.
+
+```js
+let v={x:3,y:0,z:0}, y=9, speed=0, aim=0
+Loaded.on("start",()=>{
+  Loaded.control({walk:false,pointer:true})          // the game gets presses and drags, the player stands still
+  Loaded.camera({x:3,y:5,near:1.6})
+  Loaded.add("ball","ball",{x:3,y:9,color:"#e0b34a"})
+})
+Loaded.on("drag",t=>{aim=t.sx;Loaded.move("ball",{x:3+aim})})
+Loaded.on("release",()=>{speed=7;Loaded.sound("roll")})
+Loaded.on("tick",({dt})=>{                            // about sixty times a second: your own movement and collisions
+  if(!speed)return
+  y-=speed*dt
+  Loaded.move("ball",{y,tilt:-y*200})
+})
+```
+
+Keep positions in your own variables and send them with `move`. Use the timed form for anything that is only for show: a falling lamp, a jumping word, a door. `Loaded.camera({follow:"sled",near:2})` rides along. `Loaded.player({hidden:true})` takes the player away while they are a sled, a car or a ball, and `Loaded.player({x,y,z,dir})` carries them. `Loaded.show("big","3")` puts a large word in the middle, `Loaded.sound` plays one of the built-in sounds. A `spark` with a short `life` is a particle. The names and limits are in sdk/loaded.d.ts.
+
+Every handler has about ten milliseconds. Compare each pair of moving things yourself: with fewer than a hundred that is easily fast enough.
+
+### The hotel's own people
+
+Whoever plays walks around as themselves in the hotel. While you make it, you are a Lion; `"guest":"cub"` on the world lets you try another: `lion`, `lioness`, `dark-lion`, `cub`, `rook` or `sola`.
+
+The same six can be in your game or room: a barman, a rival, somebody waiting for help, a crowd. Name them once on the world, `"people":["lioness","rook"]`, then bring them in like anything else. They turn the right way and walk by themselves when they are moved.
+
+```js
+Loaded.on("start",()=>{
+  Loaded.add("host","lioness",{x:4,y:3,dir:4,pose:"wave"})
+  Loaded.add("rival","rook",{x:1,y:6})
+  Loaded.move("rival",{x:7,y:6},3)                     // walks there in three seconds, then "arrived"
+})
+```
+
+`dir` is 0 to 7, an eighth of a turn each; 2 and 4 face us. `pose` is `stand`, `walk`, `sit`, `wave`, `dance`, or `""` to leave it to them. They are never real players: do not give them names of people or make them look like guests who are online.
+
 ## Characters and furniture
 
 Use Blender 4.3 or newer for editing. Each character or piece has a file in `assets` and can have an editable Blender scene in `source`. Open `node sdk/loaded.mjs blender skipper` or `node sdk/loaded.mjs blender velvet` in the workshop. The first edit creates the .blend from its GLB. Use **Send to Studio** in Blender or save the .blend and run `node sdk/loaded.mjs model velvet`. The original Python models are in `sdk/examples.py`. Copy any source you want to change into your own project files.

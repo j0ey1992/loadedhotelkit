@@ -27,3 +27,8 @@ h2{font-size:27px;margin:0;max-width:100%;overflow-wrap:anywhere}
 p{margin:0 0 12px;color:#b7bbcb}
 @media(max-width:540px){:root{font-size:12px}header{padding:8px;gap:8px}h1{font-size:12px;max-width:38vw}#score{font-size:11px}footer{font-size:10px;gap:5px;max-width:95%;white-space:normal}}
 @media(max-width:480px){.showcase h1,.showcase footer{display:none}.showcase header{padding:5px 6px 5px 12px;top:9px}.showcase #again{height:23px;width:23px;font-size:18px}}
+.sign{position:fixed;z-index:3;pointer-events:none;color:#fff;font-weight:800;text-shadow:0 2px 14px #000c;font-variant-numeric:tabular-nums}
+.sign:empty{display:none}.sign.big{inset:34% 0 auto;text-align:center;font-size:clamp(44px,12vw,110px);letter-spacing:-.03em;line-height:1;animation:sign .35s cubic-bezier(.2,1.6,.4,1)}
+.sign.left,.sign.right{top:88px;font-size:clamp(17px,2.4vw,24px);max-width:44vw}.sign.left{left:20px}.sign.right{right:20px;text-align:right}
+.sign.low{left:0;right:0;bottom:150px;text-align:center;font-size:clamp(17px,2.4vw,22px)}
+@keyframes sign{from{transform:scale(.6);opacity:0}}@media(prefers-reduced-motion:reduce){.sign.big{animation:none}}
