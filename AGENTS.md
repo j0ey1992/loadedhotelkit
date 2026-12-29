@@ -28,7 +28,7 @@ You work on a computer in the cloud if the variable `CLAUDE_CODE_REMOTE` is `tru
 
 | They want | Work in | Follow |
 | --- | --- | --- |
-| A game | `world.json` (category `game`), `game.js` | `sdk/GUIDE.md` and A good game below |
+| A game | `world.json` (category `game`), `game.js` | `plugins/loaded-creator/skills/game/SKILL.md`, from start to end, with `sdk/GUIDE.md` for the controls |
 | A room | `world.json` (category `room`, mode `room`) | `sdk/GUIDE.md` and A good room below |
 | A character of their own, to be in the hotel | `outfits/<name>` | `plugins/loaded-creator/skills/character/SKILL.md`, from start to end |
 | Clothes for their hotel character (My look) | `outfits/<name>` | `plugins/loaded-creator/skills/outfit/SKILL.md`, from start to end |
@@ -55,6 +55,8 @@ Models for rooms and games are made in Blender with a Python script in `source/`
 **Looking.** `node start/look.mjs out.png --do "w*4 tap:640,400 wait:1 shot:second.png"` opens the room in a browser, plays those steps and takes the pictures. `drag:640,600>600,300` presses, moves and lets go; `hold:up,3`, `hold:up+left,2` and `hold:640,700,3` keep keys or a finger down, for driving and steering. `--size 390x800` shows a phone. It prints every message the moment it appears (SAYS). Use it instead of writing your own. Without a graphics card it is slow: run one at a time.
 
 ## A good game
+
+In short. How to get there, ready-made parts and a finished example are in `plugins/loaded-creator/skills/game/SKILL.md`.
 
 - The first ten seconds explain it: one short sentence on screen, and the first thing to do is close by.
 - One clear goal, a real way to lose (`Loaded.lose("your words")`), and a reason to try again. It gets harder, or it changes. Not a quiz, no betting.

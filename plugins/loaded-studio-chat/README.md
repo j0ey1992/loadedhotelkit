@@ -4,6 +4,8 @@ Design an isometric room or a playable game for [Loaded Hotel](https://loadedhot
 
 ## Install
 
+In Claude, open [Plugins](https://claude.ai/plugins?q=loaded+hotel) and add Loaded Hotel.
+
 In Claude Code, add the marketplace with `/plugin marketplace add j0ey1992/loadedhotelkit`, then run `/plugin install loaded-studio-chat@loaded-hotel-creators`.
 
 For Codex CLI, use `codex plugin marketplace add j0ey1992/loadedhotelkit` and then `codex plugin add loaded-studio-chat@loaded-hotel-creators`.
@@ -37,4 +39,4 @@ The last three tools require the `studio:builds` permission. This lets the app s
 
 Loaded Hotel receives the selected template, layout, titles, messages or play link you supply. Guest designs are processed in memory. Signed-in saves keep the draft and its title, type, source and date. The preview loads public artwork from loadedhotel.com. Anyone with the full play link can copy its contents, even after the synced version is removed. Keep sensitive information out of your designs. Your chat provider may keep the conversation.
 
-Loaded Hotel is for adults aged 18 and over. [Privacy](https://loadedhotel.com/privacy) · [Support](https://loadedhotel.com/support) · [Creator terms](https://github.com/j0ey1992/loadedhotelkit/blob/main/LICENSE.md) · [Plugin license](LICENSE)
+Everybody can play Loaded Hotel. Some features open at 16 and at 18. [Privacy](https://loadedhotel.com/privacy) · [Support](https://loadedhotel.com/support) · [Creator terms](https://github.com/j0ey1992/loadedhotelkit/blob/main/LICENSE.md) · [Plugin license](LICENSE)

@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "loaded-creator",
-      "description": "Design furniture for Loaded Hotel in the hotel's own style.",
+      "description": "Make games, characters, clothes and furniture for Loaded Hotel.",
       "source": "./plugins/loaded-creator"
     },
     {
