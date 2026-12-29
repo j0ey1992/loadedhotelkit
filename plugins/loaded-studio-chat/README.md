@@ -54,7 +54,7 @@ To keep a guest design later, open its play link and choose **Save to Studio** o
 
 ## Connection and data
 
-The **design-room** skill uses one Streamable HTTP MCP server at `https://loadedhotel.com/api/loaded-studio/mcp`. No API key, local program or environment variable is needed.
+The **build-creation** skill makes any game or room with its own rules, models and floor, for a signed-in creator. The **build-furniture** skill designs shop furniture that the hotel paints with Blender. The **design-room** skill makes a quick preview from a template. All use one Streamable HTTP MCP server at `https://loadedhotel.com/api/loaded-studio/mcp`. No API key, local program or environment variable is needed.
 
 - `loaded_catalog` inspects pieces, templates and play links.
 - `design_world` and `revise_world` return playable designs. A signed-in call syncs by default. Use `sync: false` to skip or `sync: true` to require sign-in.

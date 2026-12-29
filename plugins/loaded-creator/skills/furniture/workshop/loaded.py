@@ -113,7 +113,7 @@ def draft(a):
     if p.get('seat'):u=min(u,-h['h']*32-84);l=min(l,-50);r=max(r,50)
     seat=bool(p.get('seat'));views=[(4,i,False) for i in range(n)]+([(4,0,True)] if seat else [])+[(0,n-1,seat)];W,H_=round((r-l)*z),round((b-u)*z);o=Image.new('RGBA',(W*len(views),H_))
     for i,(rot,st,g) in enumerate(views):J=[];pack.stand(J,h,s,0,0,rot,z,st,g);c=Image.new('RGBA',(W,H_),'#8f7358');pack.paint(c,J,z,-l*z,-u*z);o.paste(c,(i*W,0))
-    g=os.path.join(out,'draft.png');o.convert('RGB').save(g);keep(p,a,g);print(f'{t} s. LOOK AT {os.path.abspath(g)} (front, then the back)')
+    g=os.path.join(out,'draft.png');o.convert('RGB').save(g);pack.icon(h,s,os.path.join(out,'icon.png'));keep(p,a,g);print(f'{t} s. LOOK AT {os.path.abspath(g)} (front, then the back)')
 def show(a):
     d,p,out,made,h,s,f,t=draw(a,3,24,(4,2,0,6));import pack
     pack.turns(p,h,s,os.path.join(out,'turns.png'));pack.beside(p,h,s,os.path.join(out,'beside.png'));pack.icon(h,s,os.path.join(out,'icon.png'));keep(p,a,os.path.join(out,'beside.png'));print(f'{t} s. LOOK AT ALL THREE: turns.png, beside.png and icon.png in {os.path.abspath(out)}');return verdict(a)
