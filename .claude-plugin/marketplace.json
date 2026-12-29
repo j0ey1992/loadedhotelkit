@@ -1,6 +1,19 @@
 {
   "name": "loaded-hotel-creators",
   "description": "Make things for Loaded Hotel",
-  "owner": { "name": "Loaded Hotel" },
-  "plugins": [{ "name": "loaded-creator", "description": "Design furniture for Loaded Hotel in the hotel's own style.", "source": "./plugins/loaded-creator" }]
+  "owner": {
+    "name": "Loaded Hotel"
+  },
+  "plugins": [
+    {
+      "name": "loaded-creator",
+      "description": "Design furniture for Loaded Hotel in the hotel's own style.",
+      "source": "./plugins/loaded-creator"
+    },
+    {
+      "name": "loaded-studio-chat",
+      "description": "Loaded Hotel: Imagine Studio — Design playable isometric rooms, crystal hunts and rooftop races for Loaded Hotel. Try a guest preview or connect Imagine Studio to sync and reopen your drafts.",
+      "source": "./plugins/loaded-studio-chat"
+    }
+  ]
 }

@@ -1,5 +1,32 @@
 {
   "name": "loaded-hotel-creators",
-  "interface": { "displayName": "Loaded Hotel" },
-  "plugins": [{ "name": "loaded-creator", "source": { "source": "local", "path": "./plugins/loaded-creator" }, "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" }, "category": "Design" }]
+  "interface": {
+    "displayName": "Loaded Hotel"
+  },
+  "plugins": [
+    {
+      "name": "loaded-creator",
+      "source": {
+        "source": "local",
+        "path": "./plugins/loaded-creator"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    },
+    {
+      "name": "loaded-studio-chat",
+      "source": {
+        "source": "local",
+        "path": "./plugins/loaded-studio-chat"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
 }

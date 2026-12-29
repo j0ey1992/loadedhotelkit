@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "loaded-studio": {
+      "type": "http",
+      "url": "https://loadedhotel.com/api/loaded-studio/mcp"
+    }
+  }
+}

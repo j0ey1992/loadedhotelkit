@@ -1,0 +1,23 @@
+{
+  "name": "loaded-studio-chat",
+  "version": "0.3.0",
+  "description": "Design playable isometric rooms, crystal hunts and rooftop races for Loaded Hotel. Try a guest preview or connect Imagine Studio to sync and reopen your drafts.",
+  "author": {
+    "name": "Loaded Hotel",
+    "url": "https://loadedhotel.com"
+  },
+  "homepage": "https://loadedhotel.com/api/loaded-studio/open",
+  "repository": "https://github.com/j0ey1992/loadedhotelkit",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "imagine studio",
+    "loaded hotel",
+    "loaded studio",
+    "room design",
+    "level design"
+  ],
+  "displayName": "Loaded Hotel: Imagine Studio",
+  "icon": "./assets/icon.png",
+  "privacyPolicyUrl": "https://loadedhotel.com/privacy",
+  "supportUrl": "https://loadedhotel.com/support"
+}

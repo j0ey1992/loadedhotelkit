@@ -1,0 +1,50 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "loaded-studio-chat",
+  "version": "0.3.0",
+  "description": "Design playable isometric rooms, crystal hunts and rooftop races for Loaded Hotel. Try a guest preview or connect Imagine Studio to sync and reopen your drafts.",
+  "author": {
+    "name": "Loaded Hotel",
+    "url": "https://loadedhotel.com"
+  },
+  "homepage": "https://loadedhotel.com/api/loaded-studio/open",
+  "repository": "https://github.com/j0ey1992/loadedhotelkit",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "imagine studio",
+    "loaded hotel",
+    "loaded studio",
+    "room design",
+    "level design"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Loaded Hotel: Imagine Studio",
+        "shortDescription": "Build playable rooms and games",
+        "longDescription": "Describe a room or a small game for Loaded Hotel. Start with a rooftop arcade, lounge, race, crystal hunt or blank floor. Change the layout, adjust the timer or add a puzzle with switches and points. Open the play link to try it and save an editable .loaded file.\n\nPreview as a guest or sign in to Loaded Hotel to sync new designs and revisions to Your builds. Reopen them in Studio or another connected app for up to 60 days. The service receives the layouts and messages you supply. Anyone with the full play link can open a copy. Keep private details out of your design. The plugin cannot publish, make purchases or run custom code.",
+        "developerName": "Loaded Hotel",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Inspect room layouts",
+          "Design playable drafts",
+          "Revise shared drafts",
+          "Sync Studio builds"
+        ],
+        "websiteURL": "https://loadedhotel.com/api/loaded-studio/open",
+        "supportURL": "https://loadedhotel.com/support",
+        "privacyPolicyURL": "https://loadedhotel.com/privacy",
+        "termsOfServiceURL": "https://github.com/j0ey1992/loadedhotelkit/blob/main/LICENSE.md",
+        "defaultPrompt": [
+          "Make a 60-second rooftop race with a checkpoint and send me the play link.",
+          "Design a poolside hunt with six crystals and 90 seconds to collect them.",
+          "Make an arcade where three machines unlock a winning jukebox."
+        ],
+        "brandColor": "#147657",
+        "brandColorDark": "#5AE9B1",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}
