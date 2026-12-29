@@ -61,7 +61,30 @@ The **build-creation** skill makes any game or room with its own rules, models a
 - `studio_builds` lists the connected account’s synced drafts. `open_studio_build` reopens one.
 - `save_to_studio` saves an existing play link to the connected account. An identical retry creates no duplicate.
 
-The last three tools require the `studio:builds` permission. This lets the app see and save synced Imagine Studio drafts, including drafts made in other connected apps. A connection gives no access to private browser-only projects, hotel settings, purchases, publishing or deletion. Scripts, private models and local files are outside these tools. Hotel publication is a separate review process.
+The last three tools require the `studio:builds` permission. A connected app can see and save your synced drafts, including work from other connected apps. It cannot delete whole drafts, access browser-only projects or local files, publish to the hotel, spend credits or change your account settings.
+
+### Private workshop
+
+These ten tools require a saved account and consent that includes the workshop. A connection approved only for previews still works for those previews. To use the workshop, disconnect that app in [Your builds](https://loadedhotel.com/studio#builds) and connect it again.
+
+| Tools | Effect |
+| --- | --- |
+| `my_creations`, `continue_creation`, `look_at_creation` | List your projects or read a project, including its layout, game rules and models. |
+| `creation_examples`, `creation_picture`, `play_creation` | Read examples and preview images or test a copy in your open Studio page. |
+| `start_creation` | Create a private game, room or furniture line. |
+| `save_creation` | Update the current project. Supplied fields can overwrite existing work. |
+| `paint_furniture` | Render a piece. Reusing a piece name replaces the earlier design. |
+| `remove_furniture` | Remove a piece from a draft furniture line. |
+
+Review updates and removals before allowing them. Workshop projects can contain scripts and models. Playtests run on the creator's open Studio page. Studio keeps up to 40 creations for 60 days from the last change, including up to two preview images of the latest version. Only the creator can submit work for hotel review.
+
+### Remote server and authentication
+
+Use a single Streamable HTTP endpoint at `https://loadedhotel.com/api/loaded-studio/mcp`. It negotiates MCP 2025-11-25, 2025-06-18 or 2025-03-26. A session cookie alone never authenticates a tool call. For signed-in tools, use [resource discovery](https://loadedhotel.com/.well-known/oauth-protected-resource/api/loaded-studio/mcp) and [OAuth metadata](https://loadedhotel.com/.well-known/oauth-authorization-server). Register dynamically with a supported redirect URI. Use the authorization code flow with S256 PKCE, state, the MCP resource URL and the single scope `studio:builds`. Each user approves separately in Loaded Hotel.
+
+Codes expire in two minutes. Access tokens last up to one hour. Refresh tokens rotate on use and replay invalidates that connection. A grant lasts at most 30 days. Revoke it at the advertised revocation endpoint or disconnect in Your builds. Disconnecting leaves the saved projects in your account. Never put credentials in a chat, project, play link or issue.
+
+The MCP limit is 1,200 requests per IP per 15 minutes. Follow `Retry-After` on a 429. Read calls may be retried with backoff. Check current work before repeating a write. Request bodies are limited to 48 KiB as a guest or 900 KiB with authorization. Some workshop renders can take over a minute.
 
 Loaded Hotel receives the selected template, layout, titles, messages or play link you supply. Guest designs are processed in memory. Signed-in saves keep the draft and its title, type, source and date. The preview loads public artwork from loadedhotel.com. Anyone with the full play link can copy its contents, even after the synced version is removed. Keep sensitive information out of your designs. Your chat provider may keep the conversation.
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "loaded-studio-chat",
-  "version": "0.3.2",
-  "description": "Design playable isometric rooms, crystal hunts and rooftop races for Loaded Hotel. Try a guest preview or connect Imagine Studio to sync and reopen your drafts.",
+  "version": "0.5.1",
+  "description": "Make playable games and rooms for Loaded Hotel. Try a guest preview or connect your private Imagine Studio workshop to edit projects, playtest games and design furniture.",
   "author": {
     "name": "Loaded Hotel",
     "url": "https://loadedhotel.com"
@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "Loaded Hotel: Imagine Studio",
         "shortDescription": "Build playable rooms and games",
-        "longDescription": "Describe a room or a small game for Loaded Hotel. Start with a rooftop arcade, lounge, race, crystal hunt or blank floor. Change the layout, adjust the timer or add a puzzle with switches and points. Open the play link to try it and save an editable .loaded file.\n\nPreview as a guest or sign in to Loaded Hotel to sync new designs and revisions to Your builds. Reopen them in Studio or another connected app for up to 60 days. The service receives the layouts and messages you supply. Anyone with the full play link can open a copy. Keep private details out of your design. The plugin cannot publish, make purchases or run custom code.",
+        "longDescription": "Create a rooftop race, lounge or crystal hunt as a guest. Play the result in a browser and download an editable .loaded file. Anyone with the full play link can open a copy. Keep private details out of it.\n\nConnect your Loaded Hotel account to sync drafts across apps and work in your private Studio workshop. A connected app can read and update games, models and rules, see preview images, test a copy in your open Studio page and replace or remove pieces in a draft furniture line. The plugin cannot publish to the hotel or make purchases.",
         "developerName": "Loaded Hotel",
         "category": "Developer Tools",
         "capabilities": [
