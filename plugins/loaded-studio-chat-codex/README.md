@@ -4,15 +4,39 @@ Design an isometric room or a playable game for [Loaded Hotel](https://loadedhot
 
 ## Install
 
-In Claude, open [Loaded Hotel: Imagine Studio](https://claude.ai/directory/loaded-hotel-imagine-studio) and connect the server. The Claude Code plugin adds a room design skill.
+In Claude, [add Loaded Hotel: Imagine Studio](https://claude.ai/plugins/id/78bccdd5-07b5-4483-82c8-3630028fd497%40anthropic-plugin-directory) for the design skill and the tools. You can also [connect just the server](https://claude.ai/directory/loaded-hotel-imagine-studio).
 
 In Claude Code, add the marketplace with `/plugin marketplace add j0ey1992/loadedhotelkit`, then run `/plugin install loaded-studio-chat@loaded-hotel-creators`.
 
 For Codex CLI, use `codex plugin marketplace add j0ey1992/loadedhotelkit` and then `codex plugin add loaded-studio-chat@loaded-hotel-creators`.
 
-For Grok Build, run `grok plugin install "j0ey1992/loadedhotelkit#plugins/loaded-studio-chat"`.
+For Grok Build, run `grok plugin install "j0ey1992/loadedhotelkit#plugins/loaded-studio-chat"`. Grok Build can require authorization before loading tools. To connect, open `/mcps`, select `loaded-studio` and press `i`. To skip sign-in, ask the design-room skill for a guest starter.
 
-Start a fresh session. If your app supports custom MCP connections, you can use the server address below directly.
+In Grok Bot or Cursor, add `https://loadedhotel.com/api/loaded-studio/mcp` as a remote MCP server named `loaded-studio`. The GitHub catalog also includes a Cursor plugin manifest, the design skill and the same remote server.
+
+For other apps, add **Loaded Hotel: Imagine Studio** as a custom remote MCP server using `https://loadedhotel.com/api/loaded-studio/mcp`. Select **Streamable HTTP**. Choose **OAuth** for sync, or **None** for guest tools where available.
+
+| App | Where to add it |
+| --- | --- |
+| [Perplexity](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors) | Open Plugins → Add custom → Add MCP connector → Remote. Enter the address and choose Add as plugin. |
+| [Windsurf](https://docs.devin.ai/windsurf/plugins/cascade/mcp) | In Cascade, choose Add Server. For manual setup use the configuration below. |
+| [Replit](https://replit.com/integrations?mcp=eyJkaXNwbGF5TmFtZSI6IkxvYWRlZCBIb3RlbDogSW1hZ2luZSBTdHVkaW8iLCJiYXNlVXJsIjoiaHR0cHM6Ly9sb2FkZWRob3RlbC5jb20vYXBpL2xvYWRlZC1zdHVkaW8vbWNwIn0%3D) | Follow the install link, check the server name and address, then choose Test & save. |
+| [Lovable](https://docs.lovable.dev/integrations/custom-mcp) | In Connectors, choose Add custom → MCP server. Use Direct connection and Only me for a personal setup. |
+| [Bolt.new](https://bolt.new/blog/introducing-connectors) | Open Settings → Connectors → Manage connectors and add a custom connector with the server address. |
+
+For Windsurf, merge this entry into your existing `mcpServers` object. Keep any other servers.
+
+```json
+{
+  "mcpServers": {
+    "loaded-studio": {
+      "serverUrl": "https://loadedhotel.com/api/loaded-studio/mcp"
+    }
+  }
+}
+```
+
+Start a fresh session after installing. Custom connections give you the server tools. The design-room skill comes with the plugin package.
 
 ## Start with a brief
 
@@ -23,6 +47,8 @@ Ask for a second version with a sunset palette or a different entrance. Each ful
 ## Optional sign-in
 
 Preview without signing in, or ask “Show my Studio builds” and approve the connection on Loaded Hotel. If your client offers a choice, select OAuth with automatic registration and sign in when needed. Use the same hotel account across apps. A connected app automatically saves new designs and revisions in [Your builds](https://loadedhotel.com/studio#builds), even when Studio is closed. Ask for an unsynced preview to skip a save.
+
+If the app asks for authorization first, open a guest [rooftop race](https://loadedhotel.com/api/loaded-studio/open#play=sprint&title=Skyline+Dash&palette=sunset&seconds=60), [crystal hunt](https://loadedhotel.com/api/loaded-studio/open#play=collect&title=Crystal+Cove&palette=coast&seconds=90) or [piano lounge](https://loadedhotel.com/api/loaded-studio/open#play=lounge&title=After+Hours&palette=midnight). These starters run in your browser. The full design tools and a connection are separate choices.
 
 To keep a guest design later, open its play link and choose **Save to Studio** or ask a connected app to save the link. Your other guest designs stay separate. Disconnect an app or remove a draft in **Your builds**. Connections last up to 30 days. Each distinct draft is kept for 60 days, up to 100 versions. Download a .loaded copy to keep it longer.
 

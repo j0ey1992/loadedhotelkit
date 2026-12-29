@@ -1,0 +1,13 @@
+{
+  "name": "loaded-hotel-creators",
+  "owner": {
+    "name": "Loaded Hotel"
+  },
+  "plugins": [
+    {
+      "name": "loaded-studio-chat",
+      "source": "plugins/loaded-studio-chat",
+      "description": "Loaded Hotel: Imagine Studio — Design playable isometric rooms, crystal hunts and rooftop races for Loaded Hotel. Try a guest preview or connect Imagine Studio to sync and reopen your drafts."
+    }
+  ]
+}
