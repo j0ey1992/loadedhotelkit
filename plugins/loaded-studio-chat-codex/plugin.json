@@ -23,7 +23,7 @@
     "com.openai": {
       "interface": {
         "displayName": "Loaded Hotel: Imagine Studio",
-        "shortDescription": "Build games, rooms and characters",
+        "shortDescription": "Build games, rooms and more",
         "longDescription": "Create a rooftop race, lounge or crystal hunt as a guest. Play the result in a browser and download an editable .loaded file. Anyone with the full play link can open a copy. Keep private details out of it.\n\nConnect your Loaded Hotel account to sync drafts across apps and work in your private Studio workshop. There you can make a game or room with its own rules and models, have its walls, floor and view painted with Blender, design a line of furniture, and cut clothes or a whole character that walks, sits and dances. A connected app can read and update these drafts, see the pictures, test a copy of a game in your open Studio page, and replace or remove pieces in a draft line. The plugin cannot publish to the hotel or make purchases.",
         "developerName": "Loaded Hotel",
         "category": "Developer Tools",
