@@ -20,7 +20,7 @@
       "name": "loaded-studio-chat",
       "source": {
         "source": "local",
-        "path": "./plugins/loaded-studio-chat"
+        "path": "./plugins/loaded-studio-chat-codex"
       },
       "policy": {
         "installation": "AVAILABLE",

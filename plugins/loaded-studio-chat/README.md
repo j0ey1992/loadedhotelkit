@@ -4,7 +4,7 @@ Design an isometric room or a playable game for [Loaded Hotel](https://loadedhot
 
 ## Install
 
-In Claude, open [Plugins](https://claude.ai/plugins?q=loaded+hotel) and add Loaded Hotel.
+In Claude, open [Loaded Hotel: Imagine Studio](https://claude.ai/directory/loaded-hotel-imagine-studio) and connect the server. The Claude Code plugin adds a room design skill.
 
 In Claude Code, add the marketplace with `/plugin marketplace add j0ey1992/loadedhotelkit`, then run `/plugin install loaded-studio-chat@loaded-hotel-creators`.
 
