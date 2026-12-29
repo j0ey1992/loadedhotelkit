@@ -22,16 +22,16 @@ try{
    $tmp=Join-Path $own 'node-new';if(Test-Path $tmp){Remove-Item -Recurse -Force $tmp -Confirm:$false};Expand-Archive $zip $tmp;Move-Item (Join-Path $tmp $name) $dir;Remove-Item -Recurse -Force $tmp -Confirm:$false;Remove-Item $zip
   }
  }
- $env:PATH="$(Split-Path $node);$own\py\Scripts;$own\codex\node_modules\.bin;$env:USERPROFILE\.local\bin;$env:PATH"
+ $env:PATH="$(Split-Path $node);$own\py\Scripts;$own\codex\node_modules\.bin;$env:USERPROFILE\.local\bin;$env:USERPROFILE\.grok\bin;$env:PATH"
  if(-not(Test-Path (Join-Path $own 'py\Scripts\python.exe'))){Say 'Getting the drawing tools.'}
  & $node start\python.mjs $own;if($LASTEXITCODE){Stop-Here 'The drawing tools did not arrive. Check your internet and start again.'}
  # 2. Whose subscription? Asked once.
  $file=Join-Path $own 'helper.txt';$who=if($env:LOADED_HELPER){$env:LOADED_HELPER}elseif(Test-Path $file){(Get-Content $file -TotalCount 1).Trim()}else{''}
- while($who -notin 'claude','codex'){Say 'Which one do you have?';Write-Host '';Say '1  Claude (a paid plan)';Say '2  ChatGPT';Write-Host '';$k=(Read-Host '  Type 1 or 2 and press Enter').Trim();$who=@{'1'='claude';'2'='codex'}[$k]}
+ while($who -notin 'claude','codex','grok'){Say 'Which one do you have?';Write-Host '';Say '1  Claude (a paid plan)';Say '2  ChatGPT';Say '3  Grok';Write-Host '';$k=(Read-Host '  Type 1, 2 or 3 and press Enter').Trim();$who=@{'1'='claude';'2'='codex';'3'='grok'}[$k]}
  Set-Content $file $who -Encoding ascii
  if(-not(Get-Command $who -ErrorAction SilentlyContinue)){
-  Say "Fetching $(if($who -eq 'claude'){'Claude Code from Anthropic'}else{'Codex from OpenAI'}). This happens once."
-  if($who -eq 'claude'){Invoke-Expression (Invoke-WebRequest -UseBasicParsing 'https://claude.ai/install.ps1').Content|Out-Null}else{& (Join-Path (Split-Path $node) 'npm.cmd') install --silent --no-fund --no-audit --prefix (Join-Path $own 'codex') '@openai/codex'|Out-Null}
+  Say "Fetching $(@{claude='Claude Code from Anthropic';codex='Codex from OpenAI';grok='Grok Build from xAI'}[$who]). This happens once$(if($who -eq 'grok'){' and can take a few minutes'})."
+  if($who -eq 'claude'){Invoke-Expression (Invoke-WebRequest -UseBasicParsing 'https://claude.ai/install.ps1').Content|Out-Null}elseif($who -eq 'grok'){Invoke-Expression (Invoke-RestMethod 'https://x.ai/cli/unified/install.ps1')|Out-Null}else{& (Join-Path (Split-Path $node) 'npm.cmd') install --silent --no-fund --no-audit --prefix (Join-Path $own 'codex') '@openai/codex'|Out-Null}
   if(-not(Get-Command $who -ErrorAction SilentlyContinue)){Stop-Here 'That did not work. Check your internet and start again.'}
  }
 }catch{Stop-Here "Something went wrong: $($_.Exception.Message)"}

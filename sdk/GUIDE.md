@@ -113,7 +113,27 @@ Loaded.on("tick",({dt})=>{                            // about sixty times a sec
 })
 ```
 
-Keep positions in your own variables and send them with `move`. Use the timed form for anything that is only for show: a falling lamp, a jumping word, a door. `Loaded.camera({follow:"sled",near:2})` rides along. `Loaded.player({hidden:true})` takes the player away while they are a sled, a car or a ball, and `Loaded.player({x,y,z,dir})` carries them. `Loaded.show("big","3")` puts a large word in the middle, `Loaded.sound` plays one of the built-in sounds. A `spark` with a short `life` is a particle. The names and limits are in sdk/loaded.d.ts.
+Keep positions in your own variables and send them with `move`. Use the timed form for anything that is only for show: a falling lamp, a jumping word, a door. `Loaded.camera({follow:"sled",across:9})` rides along with about nine tiles from left to right, on a phone and on a computer; `Loaded.state().screen` tells how large the picture is. `Loaded.player({hidden:true})` takes the player away while they are a sled, a car or a ball, and `Loaded.player({x,y,z,dir})` carries them. `Loaded.show("big","3")` puts a large word in the middle, `Loaded.sound` plays one of the built-in sounds. A `spark` with a short `life` is a particle. The names and limits are in sdk/loaded.d.ts.
+
+**Winning and losing.** `Loaded.finish("All pistes ready!")` ends the round as won, `Loaded.lose("The avalanche got you")` as lost, each with your own words. When the clock of the world runs out it is lost too, with "Time's up"; call `Loaded.lose` yourself a moment earlier if you want other words. Large words and keys leave the screen by themselves.
+
+**Where things stand.** x and y of a thing you add are its middle for the simple shapes and the hotel's people. A model or stock piece stands on its corner tile, the one with the smallest x and y, just as in `objects`: a piece of 2 by 2 at x 3, y 5 covers 3 to 5 and 5 to 7. A model is centred and made to fit the width, depth and height you gave, so give the sizes of the real model or it changes size: a height that is too small shrinks the whole piece. `loaded.py model` prints the right ones. What has the larger x+y is drawn in front; there is no other layer setting, so split a large thing you can walk behind into parts.
+
+**Steering smoothly.** A model has four sides, `rot` 0, 2, 4 and 6. A car, sled or boat that turns smoothly needs more: export the same model two or four times, turned by 45 or by 22.5, 45 and 67.5 degrees around its middle, put them all in `stock` with the same square width and depth, and show the one that fits the angle:
+
+```js
+const turned=["car-0","car-22","car-45","car-67"]
+let now=""
+function show(x,y,angle){                                // angle in degrees, clockwise from above
+  const n=Math.round(((angle%360)+360)%360/22.5)%16,id=turned[n%4]
+  if(id!==now){Loaded.remove("car");Loaded.add("car",id,{x,y,rot:0});now=id}
+  Loaded.move("car",{x,y,rot:[0,2,4,6][n>>2]})
+}
+```
+
+Look at it once from all sixteen sides with start/look.mjs: which way your model faces decides the order of the four.
+
+**Slopes.** `rows` knows whole steps only. For a smooth hill paint it in the room picture, keep `rows` flat there and give things their own `z` from a formula of yours. Shadows then fall on the flat floor: use `shadow:false` and put a dark `disc` under them.
 
 Every handler has about ten milliseconds. Compare each pair of moving things yourself: with fewer than a hundred that is easily fast enough.
 
@@ -171,7 +191,7 @@ Add a piece to the `objects` array using a free tile. Width and depth are each 1
 {"id":"velvet-2","name":"Reading chair","kind":"model","model":"velvet","x":2,"y":2,"rot":4,"width":1,"depth":1,"height":1.5,"seatHeight":0.56,"solid":true}
 ```
 
-Keep floor contact at Z = 0 and use one Blender unit per tile. Export binary glTF 2 with embedded PNG or JPEG textures and applied modifiers. Remove external references, mesh compression, rigs and animation tracks. The renderer uses four orthographic views. Each GLB can be up to 12 MiB and together the referenced models can be up to 20 MiB. Game scripts have a 256 KiB limit. Static builds are limited to 32 MiB.
+Keep floor contact at Z = 0 and use one Blender unit per tile. Export binary glTF 2 with embedded PNG or JPEG textures and applied modifiers. Remove external references, mesh compression, rigs and animation tracks. Materials: colour, metal, roughness, normal map, glow, transparency and pictures. Clear coat, sheen and glass that lets light through are refused. The renderer uses four orthographic views. Each GLB can be up to 12 MiB and together the referenced models can be up to 20 MiB. Game scripts have a 256 KiB limit. Static builds are limited to 32 MiB.
 
 ## Submit for review
 
@@ -185,6 +205,8 @@ Set `category` on the world or choose it once with `node sdk/loaded.mjs package 
 | `furniture` | Try your original model in a showcase. Use room mode and include a placed model. |
 
 Include the same models in any rooms or games you author. Shared rooms preserve hotel identities. A showcase does not change anyone’s account, wardrobe, inventory or shop listings.
+
+What works in a shared room: what furniture says when somebody clicks it or steps on it (`trigger` with `say`), and the room's own game.js with everything it adds and moves. Points, winning, `Loaded.walk` and `Loaded.teleport` belong to games and do nothing there.
 
 Sign in with a saved hotel account at [Loaded Studio](https://loadedhotel.com/studio#submit). Choose your .loaded file, play the preview, confirm the rights to all included content and send for approval. Follow **My submissions** for feedback. For changes, edit the original project, test it and package it again.
 

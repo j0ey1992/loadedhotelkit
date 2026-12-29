@@ -36,9 +36,10 @@ python <kit>/loaded.py draft velvet-sofa             front and back, a few secon
 python <kit>/loaded.py show velvet-sofa              the finished drawing, up to two minutes
 python <kit>/loaded.py check velvet-sofa             what must be repaired
 python <kit>/loaded.py pack velvet-sofa              the package, in send/
+python <kit>/loaded.py model velvet-sofa             the same piece for a room or game of yours: assets/velvet-sofa.glb
 ```
 
-Run `start` first. Any Python 3.9 or newer will do; it fetches Blender by itself (370 MB, once, into `~/.cache/loaded-creator`, or into the folder in `LOADED_HOME`). On a cloud machine whose internet closes while you work, make `start` its setup command.
+Run `start` first. Any Python 3.9 or newer will do; it fetches Blender by itself (370 MB, once, into `~/.cache/loaded-creator`, or into the folder in `LOADED_HOME`; `LOADED_BLENDER` names a Blender you have already). On a cloud machine whose internet closes while you work, make `start` its setup command.
 
 A piece's name is English, in small letters and dashes. You choose it; the `title` guests read is in `piece.json`.
 

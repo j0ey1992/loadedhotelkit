@@ -13,13 +13,15 @@ Somebody here wants to make something for Loaded Hotel: a game, a room, a charac
 
 ## In the cloud
 
-If the variable `CLAUDE_CODE_REMOTE` is `true` (they opened this from the hotel's page), you work on a computer in the cloud. Then this replaces what is said about the live window:
+You work on a computer in the cloud if the variable `CLAUDE_CODE_REMOTE` is `true`, or if they wrote that they watch on loadedhotel.com/studio (the clouds of ChatGPT and Grok may set no variable of their own). Then this replaces what is said about the live window:
 
 - They watch on the hotel's page in their other tab. It shows the newest version that is **pushed to GitHub**, so a version exists for them only once you commit and push it to your own branch. Say "Look at the hotel's page", never "the live window", and do not start `start/live.mjs`.
+- If their repository is not on this computer yet, clone the address they gave. They own it, and asked for every version to be pushed there, so push without asking again. Always to the same branch of your own, for example `loaded`, never to `main`. If your cloud made a branch for you, use that one.
+- If a push is refused, do not try to get around it. Commit, and tell them in plain words what to press: allow this project in their GitHub connection, or press the button that makes a pull request (its branch shows on the hotel's page too, and nothing has to be merged).
 - Push the first version they can play as early as you can, with the plain layout and the ready-made pieces, before any modelling or painting. Then push after every step they can see. Run `node sdk/loaded.mjs test` before each push, and never push something that fails it.
-- Push `world.json`, `game.js` and `assets/` always; `source/` and `room/` too, so the work can go on later. Keep it all on one branch. No pull request, no merging, no questions about branches: they do not know what those are.
+- Push `world.json`, `game.js` and `assets/` always; `source/` and `room/` too, so the work can go on later. Keep it all on one branch. Do not open a pull request yourself, no merging, no questions about branches: they do not know what those are.
 - For characters, clothes and furniture the page shows the pictures in `send/`, which the workshop writes there by itself. Leave `world.json` and `game.js` as they are, and push `send/`, `outfits/` or `furniture/` instead, from the first good draft on.
-- Start `loaded.py start` in the background at once: it fetches Blender while you make the first version.
+- Start `loaded.py start` in the background at once: it fetches Blender while you make the first version. If the computer may not reach the addresses it names, make the first version without it, and tell them which switch helps. In ChatGPT: Settings, Codex Cloud, Environments, then the environment's Network access, *Allow package manager domains*, publish it, and start again with that environment. In Grok: its dashboard, Cloud Agents, Security, *Allow all network access*, and start again.
 - When they are happy, push, and say "Press Send to the hotel on the hotel's page."
 
 ## What are we making?
@@ -38,21 +40,24 @@ A new project holds a small sample. Replace it, do not leave parts of it in thei
 
 Everything stands in a hotel with a polished isometric look: strong sculpted shapes, rich materials that differ from each other, soft light, dark contact shadows. First open `plugins/loaded-creator/skills/furniture/look/right-and-wrong.jpg` and `hotel.jpg` beside it. Then `level.jpg` in the same folder: four of the hotel's best rooms. That is the level to reach: one strong idea, light with a direction, floors that shine or have a grain, furniture that belongs together, something alive in every corner. `room.jpg` in the same folder: a whole room made with this kit. They show the level, and what the hotel refuses. Plain boxes with a colour are refused.
 
-Models for rooms and games are made in Blender with a Python script in `source/`. Nobody has to install it: `python plugins/loaded-creator/skills/furniture/workshop/loaded.py start` fetches it once (`python3` on Mac and Linux). Then `… loaded.py run source/<name>.py` runs your script, which ends with `bpy.ops.export_scene.gltf(filepath='assets/<id>.glb', export_apply=True)`. `sdk/examples.py` shows two finished ones.
+Models for rooms and games are made in Blender with a Python script in `source/`. Nobody has to install it: `python plugins/loaded-creator/skills/furniture/workshop/loaded.py start` fetches it once (`python3` on Mac and Linux). Then `… loaded.py run source/<name>.py` runs your script, which ends with `bpy.ops.export_scene.gltf(filepath='assets/<id>.glb', export_apply=True)`. `sdk/examples.py` shows two finished ones. 
+
+**Furniture for a room or game**, the quick and good way: make each piece like a piece for the shop (`… loaded.py new <name> --like sofa`, shape `furniture/<name>/design.py`, `… draft <name>`), then `… loaded.py model <name>` turns it into `assets/<name>.glb` with all its velvet, wood grain and brass, and prints its line for `world.json` with the right sizes. `--faces 8000` makes small things lighter, `--state 1` takes a lamp that is on. A script of your own in `source/` that exports a GLB itself keeps only plain colour, roughness, metal and pictures: the materials of `kit.py` do not travel by themselves.
 
 **Walls and floor.** Every room and game gets its own, painted in Blender like the hotel's own rooms. The ready-made skyline is only a stand-in while you are working out the layout.
 
 1. Settle the floor plan in `world.json` first (`rows`), because the picture is made for exactly that plan.
 2. `… loaded.py room` puts an example in `room/design.py`. Read it: it names the helpers and the order that works. Then write your own room there. Do not keep the example's.
-3. `… loaded.py room --draft` takes seconds. Look, improve, repeat. Then `… loaded.py room` paints the finished one (one to three minutes) and connects it to the world.
+3. `… loaded.py room --draft` takes seconds with a graphics card, one to six minutes without. Look, improve, repeat. Then `… loaded.py room` paints the finished one (one to three minutes; without a graphics card ten minutes to an hour, so start it in the background) and connects it to the world.
 4. Paint it again whenever `rows` changes. Things people click, sit on or walk around are objects, never painted into the picture. Things that hang on or stand against the two back walls belong in the picture.
+5. A view outside (night sky, mountains, sea) goes on the two back walls with `view('sky',['#1b2a5c','#0a1030'])` or `view('sky','sky.png')`, so that a round moon stays round. Rocks or a cellar under the floor need `BELOW=120` in `design.py`, or they are cut off. Both are explained at the top of `room.py`.
 
-**Looking.** `node start/look.mjs out.png --do "w*4 tap:640,400 wait:1 shot:second.png"` opens the room in a browser, plays those steps and takes the pictures. `drag:640,600>600,300` presses, moves and lets go. `--size 390x800` shows a phone. Use it instead of writing your own. Without a graphics card it is slow: run one at a time.
+**Looking.** `node start/look.mjs out.png --do "w*4 tap:640,400 wait:1 shot:second.png"` opens the room in a browser, plays those steps and takes the pictures. `drag:640,600>600,300` presses, moves and lets go; `hold:up,3`, `hold:up+left,2` and `hold:640,700,3` keep keys or a finger down, for driving and steering. `--size 390x800` shows a phone. It prints every message the moment it appears (SAYS). Use it instead of writing your own. Without a graphics card it is slow: run one at a time.
 
 ## A good game
 
 - The first ten seconds explain it: one short sentence on screen, and the first thing to do is close by.
-- One clear goal, a real way to lose, and a reason to try again. It gets harder, or it changes. Not a quiz, no betting.
+- One clear goal, a real way to lose (`Loaded.lose("your words")`), and a reason to try again. It gets harder, or it changes. Not a quiz, no betting.
 - It is played physically: walk, throw, roll, steer, dodge, aim, catch. Things really move (see Moving things in `sdk/GUIDE.md`): what falls, falls; what rolls, rolls and has weight. Never act out movement with text or by jumping from tile to tile.
 - It feels good: a sound and something to see for every hit, a camera that shows the action, a countdown before the start. It works with a finger on a phone: `Loaded.buttons` gives large keys for thumbs. Progress can stay for the next visit with `Loaded.save`.
 - Played together is more fun, when the idea suits it: Playing together in `sdk/GUIDE.md`. It must work alone as well, and you try it with two players (`start/look.mjs --two`).

@@ -5,16 +5,23 @@
   python loaded.py draft <name>      one quick picture, front and back, while you shape it (seconds)
   python loaded.py show <name>       the finished drawing: every turn, guests on the seats, beside the hotel's own furniture
   python loaded.py check <name>      what still has to be repaired
+  python loaded.py model <name>      the same piece as a model for your rooms and games: assets/<name>.glb, with its line for world.json
   python loaded.py room [--draft]          paints the walls and floor of your room or game from room/design.py
   python loaded.py run <file.py> [words]   runs a Blender script of your own, for models in rooms, games and characters
   python loaded.py pack <name>       one ZIP to send to the hotel, only when the check is clean
 
 Any Python 3.9 or newer will do. The first start fetches Blender as a Python package, once, into .cache/loaded-creator in
 the home folder (or into LOADED_HOME): 370 MB to fetch, 750 MB on the disk. Nothing else on the computer changes.
+Whoever has Blender 4.3 or newer already can name its program in LOADED_BLENDER; then nothing is fetched. It needs Pillow.
 """
 import sys,os,re,json,shutil,zipfile,argparse,time,subprocess
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);EX=os.path.join(H,'..','examples')
 NEEDS=['bpy==4.5.18','pillow==13.0.0','numpy==1.26.4']
+def blender(file,words=(),**k):
+    """Runs a script inside Blender: the maker's own one, or the kit's."""
+    own=os.environ.get('LOADED_BLENDER');words=list(words)
+    if own and not shutil.which(own):stop(f'LOADED_BLENDER names {own}, and that is not a program')
+    return subprocess.run([own,'-b','--factory-startup','--python-exit-code','1','--python',file,'--',*words] if own else [home(),file,*words],**k).returncode
 def home():
     """The kit's own Python with Blender in it, made once. It is made here and not by "uv run": the Blender package carries a wrong label, so uv would install it again at every start."""
     d=os.path.join(os.environ.get('LOADED_HOME') or os.path.join(os.path.expanduser('~'),'.cache','loaded-creator'),'blender-4.5.18');py=os.path.join(d,'Scripts','python.exe') if os.name=='nt' else os.path.join(d,'bin','python');ok=os.path.join(d,'ready')
@@ -70,6 +77,7 @@ def libraries(py):
         q=t()
         if not q.returncode:return
     stop('Blender is here but cannot start: '+(q.stderr.strip().splitlines() or ['no reason given'])[-1]+('\nOn Debian or Ubuntu this helps: sudo apt-get install '+' '.join(LIBS) if sys.platform=='linux' else ''))
+INSIDE=os.environ.get('LOADED_INSIDE')=='1'
 KEEP={'.py','.blend','.glb','.png','.jpg','.md','.json'}
 def stop(t):sys.exit('STOP: '+t)
 def read(name):
@@ -115,8 +123,12 @@ def room(a):
     if not os.path.isfile(os.path.join(d,'design.py')):
         shutil.copytree(os.path.join(EX,'..','rooms','listening-room'),d,ignore=shutil.ignore_patterns('*.jpg','out'));print('Made room/design.py from the example. Make it your own room, then run this again.');return
     from room import paint;t=time.time();os.makedirs(os.path.join(d,'out'),exist_ok=True)
-    with quiet(os.path.join(d,'out','blender.log')):f,n=paint(os.getcwd(),os.path.abspath(d),a.draft)
+    with quiet(os.path.join(d,'out','blender.log')) as say:f,n=paint(os.getcwd(),os.path.abspath(d),a.draft,say)
     print(f'{round(time.time()-t)} s, {n//1024} KB. LOOK AT {f}, then at the whole room in the preview.'+(' This was a draft: run it without --draft before packing.' if a.draft else ''))
+def model(a):
+    d,p=read(a.name);from model import make;t=time.time();os.makedirs(os.path.join(d,'out'),exist_ok=True);os.makedirs('assets',exist_ok=True);f=os.path.join('assets',a.name+'.glb')
+    with quiet(os.path.join(d,'out','blender.log')) as say:e,faces=make(os.path.abspath(d),p,os.path.abspath(f),a.state,a.faces)
+    print(f'{round(time.time()-t)} s, {faces} triangles, {os.path.getsize(f)//1024} KB: {os.path.abspath(f)}\nPut it in "objects" of world.json with your own id, x, y and rot (4 and 2 face us):\n'+json.dumps(e,ensure_ascii=False))
 def verdict(a):
     d,p=read(a.name);import pack;out=os.path.join(d,'out');f=os.path.join(out,a.name+'.art')
     if not os.path.isfile(f):stop('not drawn yet: run "show" first')
@@ -149,9 +161,10 @@ if __name__=='__main__':
     for n in('new','draft','show','check','pack'):
         q=B.add_parser(n);q.add_argument('name')
         if n=='new':q.add_argument('--like',default='table',choices=sorted(x for x in os.listdir(EX) if os.path.isdir(os.path.join(EX,x))))
+    q=B.add_parser('model');q.add_argument('name');q.add_argument('--state',type=int,default=0);q.add_argument('--faces',type=int,default=12000,help='triangles at most')
     q=B.add_parser('room');q.add_argument('--draft',action='store_true')
-    a=A.parse_args();ROOT=a.folder
-    if a.what=='start':home();print('Ready. Make a piece with: new <name>');sys.exit()
-    if a.what=='run':sys.exit(subprocess.run([home(),a.file,*(['--'] if a.words and a.words[0]!='--' else []),*a.words]).returncode)
-    if a.what!='new' and os.environ.get('LOADED_INSIDE')!='1':sys.exit(subprocess.run([home(),os.path.abspath(__file__),*sys.argv[1:]],env={**os.environ,'LOADED_INSIDE':'1'}).returncode)
-    sys.exit({'new':new,'draft':draft,'show':show,'check':verdict,'pack':pack_,'room':room}[a.what](a) or 0)
+    a=A.parse_args(sys.argv[sys.argv.index('--')+1:] if INSIDE and '--' in sys.argv else None);ROOT=a.folder
+    if a.what=='start':os.environ.get('LOADED_BLENDER') or home();print('Ready. Make a piece with: new <name>');sys.exit()
+    if a.what=='run':w=a.words[1:] if a.words[:1]==['--'] else a.words;sys.exit(blender(a.file,w if os.environ.get('LOADED_BLENDER') or not w else ['--',*w]))
+    if a.what!='new' and not INSIDE:sys.exit(blender(os.path.abspath(__file__),sys.argv[1:],env={**os.environ,'LOADED_INSIDE':'1'}))
+    sys.exit({'new':new,'draft':draft,'show':show,'check':verdict,'pack':pack_,'room':room,'model':model}[a.what](a) or 0)

@@ -2,7 +2,7 @@
 # The same as begin.ps1, for Mac and Linux.
 own="${LOADED_HOME:-$HOME/.local/share/loaded-creator}"; mkdir -p "$own"; say(){ echo "  $1"; }; halt(){ echo; say "$1"; read -r -p "  Press Enter to close" _; exit 1; }
 echo; say "LOADED HOTEL"; say "Make a game, a room, a character or furniture. No coding."; echo
-export PATH="$own/py/bin:$own/node/bin:$own/codex/node_modules/.bin:$HOME/.local/bin:$PATH"
+export PATH="$own/py/bin:$own/node/bin:$own/codex/node_modules/.bin:$HOME/.local/bin:$HOME/.grok/bin:$PATH"
 good(){ command -v node >/dev/null && node -e 'const[a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||a===22&&b>=18?0:1)'; }
 if ! good; then
  say "Getting ready. This happens once and takes a minute."
@@ -16,9 +16,9 @@ fi
 [ -x "$own/py/bin/python" ] || say "Getting the drawing tools."
 node start/python.mjs "$own" || halt "The drawing tools did not arrive. Check your internet and start again."
 who="${LOADED_HELPER:-$(cat "$own/helper.txt" 2>/dev/null)}"
-while [ "$who" != claude ] && [ "$who" != codex ]; do say "Which one do you have?"; echo; say "1  Claude (a paid plan)"; say "2  ChatGPT"; echo; read -r -p "  Type 1 or 2 and press Enter: " k || exit 1; case "$k" in 1) who=claude;; 2) who=codex;; esac; done; echo "$who" > "$own/helper.txt"
+while [ "$who" != claude ] && [ "$who" != codex ] && [ "$who" != grok ]; do say "Which one do you have?"; echo; say "1  Claude (a paid plan)"; say "2  ChatGPT"; say "3  Grok"; echo; read -r -p "  Type 1, 2 or 3 and press Enter: " k || exit 1; case "$k" in 1) who=claude;; 2) who=codex;; 3) who=grok;; esac; done; echo "$who" > "$own/helper.txt"
 if ! command -v "$who" >/dev/null; then
- if [ "$who" = claude ]; then say "Fetching Claude Code from Anthropic. This happens once."; curl -fsSL https://claude.ai/install.sh | bash >/dev/null; else say "Fetching Codex from OpenAI. This happens once."; npm install --silent --no-fund --no-audit --prefix "$own/codex" @openai/codex >/dev/null; fi
+ if [ "$who" = claude ]; then say "Fetching Claude Code from Anthropic. This happens once."; curl -fsSL https://claude.ai/install.sh | bash >/dev/null; elif [ "$who" = grok ]; then say "Fetching Grok Build from xAI. This happens once and can take a few minutes."; curl -fsSL https://x.ai/cli/unified/install.sh | bash >/dev/null; else say "Fetching Codex from OpenAI. This happens once."; npm install --silent --no-fund --no-audit --prefix "$own/codex" @openai/codex >/dev/null; fi
  command -v "$who" >/dev/null || halt "That did not work. Check your internet and start again."
 fi
 say "Your browser may ask you to sign in with your own account. After that, just say what you want to make."; echo

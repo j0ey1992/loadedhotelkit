@@ -1,6 +1,6 @@
 // The live window: shows what is being made and refreshes by itself. It listens on this computer only.
 //   node start/live.mjs                 the window alone
-//   node start/live.mjs --run claude    the window, and Claude Code (or codex) in this terminal
+//   node start/live.mjs --run claude    the window, and Claude Code (or codex, or grok) in this terminal
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';import {fileURLToPath} from 'node:url';import {randomBytes} from 'node:crypto';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(HERE,'..'),at=(...p)=>path.join(ROOT,...p),args=process.argv.slice(2),who=args[args.indexOf('--run')+1],run=args.includes('--run'),quiet=args.includes('--no-open'),HOTEL=process.env.LOADED_HOTEL||'https://loadedhotel.com';
 const key=randomBytes(16).toString('hex'),made=[];let port=+process.env.PORT||4860,shown={kind:'none',v:0},last='',busy=false;

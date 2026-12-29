@@ -24,7 +24,7 @@ interface StudioEvents {
   keydown:{key:string}
   keyup:{key:string}
   tick:{dt:number;elapsed:number}
-  finish:{score:number;elapsed:number;outcome:'won'|'timeout'}
+  finish:{score:number;elapsed:number;outcome:'won'|'timeout'|'lost'}
   /** A timed move of this thing is done. */
   arrived:{id:string}
   /** Only after Loaded.control({pointer:true}). x and y: the spot on the floor, between tiles too. sx and sy: on the screen, -1 to 1. */
@@ -39,13 +39,16 @@ interface StudioEvents {
 declare const Loaded:{
   on<K extends keyof StudioEvents>(event:K,callback:(value:StudioEvents[K])=>void):()=>void
   objects():StudioObject[]
-  state():{player:Tile;score:number;remaining:number;elapsed:number;seconds:number}
+  state():{player:Tile;score:number;remaining:number;elapsed:number;seconds:number;/** The size of the picture the player has, in pixels. */ screen:{width:number;height:number}}
   say(text:string):void
   addScore(points:number):void
   light(id:string,on:boolean):boolean
   teleport(x:number,y:number):boolean
   walk(x:number,y:number):boolean
+  /** The round is won. */
   finish(message?:string):void
+  /** The round is lost: your own words on the result, for example 'The avalanche got you'. */
+  lose(message?:string):void
   /** Brings something in. what: the id of an object or stock piece of the world, or 'ball','disc','ring','spark','beam','text'. Up to 240 at a time. */
   add(id:string,what:string,look?:Look):void
   /** At once, or gliding there in some seconds (then 'arrived' comes). */
@@ -55,8 +58,9 @@ declare const Loaded:{
   where(id:string):{x:number;y:number;z:number;scale:number;tilt:number;alpha:number;moving:boolean}|null
   /** Takes an object of the room away (its tiles become free), or puts it back with false. */
   hide(id:string,hidden?:boolean):void
-  /** near 1 is the whole room, 2 twice as close. follow: a thing, or 'player'. null: back to the whole room. */
-  camera(look:{x?:number;y?:number;z?:number;near?:number;follow?:string}|null,seconds?:number):void
+  /** across: about how many tiles you see from left to right, the same on a phone and a computer (3 to 64). near instead: 1 is the whole room, 2 twice as close,
+   *  so one value looks different in every room and on every screen. follow: a thing, or 'player'. null: back to the whole room. */
+  camera(look:{x?:number;y?:number;z?:number;near?:number;across?:number;follow?:string}|null,seconds?:number):void
   /** Hide the player, change the walking speed, or put the body anywhere (x,y,z; undefined gives it back to its tile). dir 0 to 7. */
   player(look:{hidden?:boolean;speed?:number;x?:number;y?:number;z?:number;dir?:number}):void
   /** walk false: tiles and keys no longer move the player. pointer true: presses and drags come to your game. */
