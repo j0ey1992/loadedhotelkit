@@ -14,7 +14,7 @@ Start on [loadedhotel.com/studio](https://loadedhotel.com/studio). Choose Claude
 2. **Say what you want.** For example: *A game where I catch glowing moths in a greenhouse.* A window opens and shows it. Play it, then say what to change.
 3. **Press Send to the hotel** in that window, once you are happy. We check it, and safe rooms and games open for everybody. Furniture, characters and clothes are looked at by hand. The answer comes on the same page.
 
-> **Open now:** games, rooms, characters and clothes. The hotel looks at every one before others see it. Furniture can be made already; sending it opens later, so keep your folder until then.
+> **Open now:** games, rooms, furniture, characters and clothes. The hotel looks at every one before others see it. For furniture you choose afterwards who owns the line: the hotel for free, or you, for the price of one full set and then half of every sale in credits.
 
 **Your computer warns you?** That happens with files from the internet that are new to it. Windows: *More info*, then *Run anyway*. Mac: *System Settings*, *Privacy & Security*, *Open Anyway*. On Linux run `bash start/begin.sh`.
 

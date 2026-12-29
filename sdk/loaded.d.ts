@@ -39,7 +39,7 @@ interface StudioEvents {
 declare const Loaded:{
   on<K extends keyof StudioEvents>(event:K,callback:(value:StudioEvents[K])=>void):()=>void
   objects():StudioObject[]
-  state():{player:Tile;score:number;remaining:number;elapsed:number;seconds:number;/** The size of the picture the player has, in pixels. */ screen:{width:number;height:number}}
+  state():{player:Tile;score:number;/** Seconds left. In the mode collect: crystals left. */ remaining:number;/** Seconds played. */ elapsed:number;/** Seconds left. */ seconds:number;/** The size of the picture the player has, in pixels. */ screen:{width:number;height:number}}
   say(text:string):void
   addScore(points:number):void
   light(id:string,on:boolean):boolean
