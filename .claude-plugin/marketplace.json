@@ -12,7 +12,7 @@
     },
     {
       "name": "loaded-studio-chat",
-      "description": "Loaded Hotel: Imagine Studio — Make playable games and rooms for Loaded Hotel. Try a guest preview or connect your private Imagine Studio workshop to edit projects, playtest games and design furniture.",
+      "description": "Loaded Hotel: Imagine Studio — Make games, rooms, furniture, clothes and characters for Loaded Hotel. Try a guest preview, or connect your private Imagine Studio workshop, where the hotel paints your designs with Blender and plays your game to test it.",
       "source": "./plugins/loaded-studio-chat"
     }
   ]

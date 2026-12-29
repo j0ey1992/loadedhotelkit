@@ -1,7 +1,7 @@
 {
   "name": "loaded-studio-chat",
-  "version": "0.5.1",
-  "description": "Make playable games and rooms for Loaded Hotel. Try a guest preview or connect your private Imagine Studio workshop to edit projects, playtest games and design furniture.",
+  "version": "0.6.0",
+  "description": "Make games, rooms, furniture, clothes and characters for Loaded Hotel. Try a guest preview, or connect your private Imagine Studio workshop, where the hotel paints your designs with Blender and plays your game to test it.",
   "author": {
     "name": "Loaded Hotel",
     "url": "https://loadedhotel.com"
@@ -14,6 +14,8 @@
     "loaded hotel",
     "loaded studio",
     "room design",
+    "furniture design",
+    "character design",
     "level design"
   ],
   "displayName": "Loaded Hotel: Imagine Studio",

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "loaded-studio-chat",
-  "version": "0.5.1",
-  "description": "Make playable games and rooms for Loaded Hotel. Try a guest preview or connect your private Imagine Studio workshop to edit projects, playtest games and design furniture.",
+  "version": "0.6.0",
+  "description": "Make games, rooms, furniture, clothes and characters for Loaded Hotel. Try a guest preview, or connect your private Imagine Studio workshop, where the hotel paints your designs with Blender and plays your game to test it.",
   "author": {
     "name": "Loaded Hotel",
     "url": "https://loadedhotel.com"
@@ -15,20 +15,22 @@
     "loaded hotel",
     "loaded studio",
     "room design",
+    "furniture design",
+    "character design",
     "level design"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Loaded Hotel: Imagine Studio",
-        "shortDescription": "Build playable rooms and games",
-        "longDescription": "Create a rooftop race, lounge or crystal hunt as a guest. Play the result in a browser and download an editable .loaded file. Anyone with the full play link can open a copy. Keep private details out of it.\n\nConnect your Loaded Hotel account to sync drafts across apps and work in your private Studio workshop. A connected app can read and update games, models and rules, see preview images, test a copy in your open Studio page and replace or remove pieces in a draft furniture line. The plugin cannot publish to the hotel or make purchases.",
+        "shortDescription": "Build games, rooms and characters",
+        "longDescription": "Create a rooftop race, lounge or crystal hunt as a guest. Play the result in a browser and download an editable .loaded file. Anyone with the full play link can open a copy. Keep private details out of it.\n\nConnect your Loaded Hotel account to sync drafts across apps and work in your private Studio workshop. There you can make a game or room with its own rules and models, have its walls, floor and view painted with Blender, design a line of furniture, and cut clothes or a whole character that walks, sits and dances. A connected app can read and update these drafts, see the pictures, test a copy of a game in your open Studio page, and replace or remove pieces in a draft line. The plugin cannot publish to the hotel or make purchases.",
         "developerName": "Loaded Hotel",
         "category": "Developer Tools",
         "capabilities": [
-          "Inspect room layouts",
-          "Design playable drafts",
-          "Revise shared drafts",
+          "Build and playtest games",
+          "Paint rooms and furniture",
+          "Make clothes and characters",
           "Sync Studio builds"
         ],
         "websiteURL": "https://loadedhotel.com/api/loaded-studio/open",
@@ -37,8 +39,8 @@
         "termsOfServiceURL": "https://github.com/j0ey1992/loadedhotelkit/blob/main/LICENSE.md",
         "defaultPrompt": [
           "Make a 60-second rooftop race with a checkpoint and send me the play link.",
-          "Design a poolside hunt with six crystals and 90 seconds to collect them.",
-          "Make an arcade where three machines unlock a winning jukebox."
+          "Build me a cosy lounge at the bottom of the sea with fish outside the windows.",
+          "Make a character for me: a clockwork heron who runs the lost and found."
         ],
         "brandColor": "#147657",
         "brandColorDark": "#5AE9B1",

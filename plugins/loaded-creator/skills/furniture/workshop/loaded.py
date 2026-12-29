@@ -167,4 +167,7 @@ if __name__=='__main__':
     if a.what=='start':os.environ.get('LOADED_BLENDER') or home();print('Ready. Make a piece with: new <name>');sys.exit()
     if a.what=='run':w=a.words[1:] if a.words[:1]==['--'] else a.words;sys.exit(blender(a.file,w if os.environ.get('LOADED_BLENDER') or not w else ['--',*w]))
     if a.what!='new' and not INSIDE:sys.exit(blender(os.path.abspath(__file__),sys.argv[1:],env={**os.environ,'LOADED_INSIDE':'1'}))
-    sys.exit({'new':new,'draft':draft,'show':show,'check':verdict,'pack':pack_,'room':room,'model':model}[a.what](a) or 0)
+    todo={'new':new,'draft':draft,'show':show,'check':verdict,'pack':pack_,'room':room,'model':model}[a.what]
+    if not INSIDE:sys.exit(todo(a) or 0)
+    from progress import leave
+    leave(lambda:todo(a))

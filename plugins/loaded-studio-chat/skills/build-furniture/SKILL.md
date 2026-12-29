@@ -24,6 +24,8 @@ The creator says an idea. You describe each piece as shapes and materials, the h
 6. Give them the link after the first good piece, and go on without waiting. Then the next piece, with an outline of its own. Eight boxes with the same trim are not a line.
 7. At the end look at all pieces once more. Take out or repair the weakest.
 
+A finished drawing can take a few minutes. When it is still being drawn, or the wait was cut off, `paint_furniture` with only the creation and the piece fetches it; do not send the design again.
+
 `look_at_creation` lists the pieces and what is still to repair; with `full` it returns every design. Use `my_creations` and `continue_creation` to go on with a line made earlier.
 
 ## Finished

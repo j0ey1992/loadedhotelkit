@@ -54,7 +54,7 @@ To keep a guest design later, open its play link and choose **Save to Studio** o
 
 ## Connection and data
 
-The **build-creation** skill makes any game or room with its own rules, models and floor, for a signed-in creator. The **build-furniture** skill designs shop furniture that the hotel paints with Blender. The **design-room** skill makes a quick preview from a template. All use one Streamable HTTP MCP server at `https://loadedhotel.com/api/loaded-studio/mcp`. No API key, local program or environment variable is needed.
+The **build-creation** skill makes any game or room with its own rules and models, and walls, floor and view that the hotel paints with Blender, for a signed-in creator. The **build-furniture** skill designs shop furniture that the hotel paints with Blender. The **build-outfit** skill makes clothes for My look and whole characters, cut with Blender on the hotel's own 3D characters. The **design-room** skill makes a quick preview from a template. All use one Streamable HTTP MCP server at `https://loadedhotel.com/api/loaded-studio/mcp`. No API key, local program or environment variable is needed.
 
 - `loaded_catalog` inspects pieces, templates and play links.
 - `design_world` and `revise_world` return playable designs. A signed-in call syncs by default. Use `sync: false` to skip or `sync: true` to require sign-in.
@@ -65,16 +65,18 @@ The last three tools require the `studio:builds` permission. A connected app can
 
 ### Private workshop
 
-These ten tools require a saved account and consent that includes the workshop. A connection approved only for previews still works for those previews. To use the workshop, disconnect that app in [Your builds](https://loadedhotel.com/studio#builds) and connect it again.
+These twelve tools require a saved account and consent that includes the workshop. A connection approved only for previews still works for those previews. To use the workshop, disconnect that app in [Your builds](https://loadedhotel.com/studio#builds) and connect it again.
 
 | Tools | Effect |
 | --- | --- |
 | `my_creations`, `continue_creation`, `look_at_creation` | List your projects or read a project, including its layout, game rules and models. |
 | `creation_examples`, `creation_picture`, `play_creation` | Read examples and preview images or test a copy in your open Studio page. |
-| `start_creation` | Create a private game, room or furniture line. |
+| `start_creation` | Create a private game, room, furniture line or outfit. |
 | `save_creation` | Update the current project. Supplied fields can overwrite existing work. |
+| `paint_room` | Draw the walls, floor and view of the current project with Blender. Supplied sections replace earlier ones. |
 | `paint_furniture` | Render a piece. Reusing a piece name replaces the earlier design. |
-| `remove_furniture` | Remove a piece from a draft furniture line. |
+| `paint_outfit` | Cut and render a garment or a whole character. Reusing a piece name replaces the earlier design. |
+| `remove_furniture` | Remove a piece from a draft furniture line or outfit. |
 
 Review updates and removals before allowing them. Workshop projects can contain scripts and models. Playtests run on the creator's open Studio page. Studio keeps up to 40 creations for 60 days from the last change, including up to two preview images of the latest version. Only the creator can submit work for hotel review.
 

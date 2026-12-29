@@ -47,11 +47,16 @@ def paint(project,folder,draft=False,say=print):
     for k,v in dict(bx=bx,area=area,lamp=lamp,sky=sky,studio=studio,floors=floors,view=view,W=W,D=D,LEVEL=LEVEL).items():setattr(kit,k,v)
     it=Item('room',0,0,4);it.glow=[];it.never=set();it.near=1;it.away=False;sp.loader.exec_module(d);d.make()
     if not used and not any(o.type=='LIGHT' for o in bpy.data.objects):studio()
+    if getattr(it,'outside',False):  # scenery ends where the walls end
+        top=float(getattr(d,'HEIGHT',4.4))-.12
+        for V in([(-.62,-(D-.35),-40),(-.62,-(D+90),-40),(-.62,-(D+90),90),(-.62,-(D-.35),90)],[(-.62,90,top),(-.62,-(D+90),top),(-.62,-(D+90),90),(-.62,90,90)],[(W-.35,.62,-40),(W+90,.62,-40),(W+90,.62,90),(W-.35,.62,90)],[(-90,.62,top),(W+90,.62,top),(W+90,.62,90),(-90,.62,90)],[(-.62,.62,-.4),(-.62,-(D+90),-.4),(-.62,-(D+90),-90),(-.62,.62,-90)],[(-.62,.62,-.4),(W+90,.62,-.4),(W+90,.62,-90),(-.62,.62,-90)]):
+            m=bpy.data.meshes.new('cut');m.from_pydata(V,[],[(0,1,2,3)]);o=bpy.data.objects.new('cut',m);S.collection.objects.link(o);o.is_holdout=True;o.visible_shadow=o.visible_diffuse=o.visible_glossy=o.visible_transmission=False
     P0=32*math.sqrt(2);cu=Vector((-.5/math.sqrt(2),.5/math.sqrt(2),math.cos(pi/6)));cd=Vector((math.cos(pi/6)/math.sqrt(2),-math.cos(pi/6)/math.sqrt(2),.5));cr=Vector((1,1,0))/math.sqrt(2)
     top=float(getattr(d,'HEIGHT',4.4));l,r=-D*32-52,W*32+52;t,b=round(-top*39.1918-64),round((W+D)*16+min(160,max(44,float(getattr(d,'BELOW',44)))));w,h=r-l,b-t
-    k=1 if draft else min(2.25,math.sqrt(max(3.6e6,min(14e6,w*h*1.7))/(w*h)));c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=max(w,h)/P0;c.clip_end=400;o=bpy.data.objects.new('c',c);o.location=cr*((l+r)/2/P0)-cu*((t+b)/2/P0)+cd*120;o.rotation_euler=(pi/3,0,pi/4);S.collection.objects.link(o);S.camera=o
+    small=os.environ.get('LOADED_ROOM')=='chat'  # the hotel's own painter shares its computer with the game
+    k=1 if draft else min(1.75 if small else 2.25,math.sqrt(max(3.6e6,min(7e6 if small else 14e6,w*h*1.7))/(w*h)));c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=max(w,h)/P0;c.clip_end=400;o=bpy.data.objects.new('c',c);o.location=cr*((l+r)/2/P0)-cu*((t+b)/2/P0)+cd*120;o.rotation_euler=(pi/3,0,pi/4);S.collection.objects.link(o);S.camera=o
     R=S.render;R.engine='CYCLES';R.resolution_x=round(w*k);R.resolution_y=round(h*k);R.film_transparent=True;S.view_settings.view_transform='Standard';R.image_settings.file_format='PNG';R.image_settings.color_mode='RGBA';R.image_settings.compression=90
-    C=S.cycles;kit.device();C.samples=20 if draft else 72;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=5;C.sample_clamp_indirect=4;C.pixel_filter_type='BLACKMAN_HARRIS';C.filter_width=1.1
+    C=S.cycles;kit.device();C.samples=20 if draft else 40 if small else 72;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=5;C.sample_clamp_indirect=4;C.pixel_filter_type='BLACKMAN_HARRIS';C.filter_width=1.1
     out=os.path.join(folder,'out');os.makedirs(out,exist_ok=True);png=os.path.join(out,'draft.png' if draft else 'room.png');R.filepath=png
     import time;began=last=time.time()
     def progress(*a):

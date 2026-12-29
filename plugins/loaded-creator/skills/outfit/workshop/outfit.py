@@ -14,7 +14,7 @@ from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 import tailor
 sys.path.append(os.path.join(H,'..','..','furniture','workshop'))
-from progress import keep
+from progress import keep,leave
 BODY=os.path.join(H,'..','body');ALWAYS=('Face','Ears','Muzzle','Nose','Chin','Mouth','Calm L','Calm brow L','Calm R','Calm brow R','Hands','Crown','Side locks','Chin locks','Nape','Crest','Tail')
 # What the hotel lets each kind hide. The same list stands in the hotel's own check.
 MAY={'top':['Resort jacket','Torso','Upper arms','Forearms','Cuffs','Neck','Belt'],'bottoms':['Palm shorts','Belt','Legs','Ankles'],'shoes':['Court trainers','Paws','Ankles'],'hat':['Crest'],'accessory':['Prism shades'],'body':[]}
@@ -48,7 +48,7 @@ def dress(d,p,along=False):
             k.made=[];k.folder=e;m.make(k);k.shade();k.fit();mine+=k.made;hides|=set(q.get('hides',OWN[q['slot']]))
         k.made=mine;k.folder=d
     lion=[n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck']+([] if k.solid else ['Paws']) if n in k.body and n!='Upper arms'];k.lion=lion
-    k.top=p['slot']=='top';k.wear=[] if k.whole else [n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck']+([] if k.solid else ['Paws']) if n in k.body and n not in hides and not(p['slot']!='accessory' and n=='Upper arms' and k.solid)]
+    k.top=p['slot']=='top';k.wear=[] if k.whole else [n for n in list(ALWAYS)+[x for v in OWN.values() for x in v]+['Neck']+([] if k.solid else ['Paws']) if n in k.body and n not in hides and not(n=='Upper arms' and k.solid)]
     return k,A
 def pose(k,A,name,t):
     a=k.arm
@@ -81,7 +81,7 @@ def shot(cam,turn,f,size,n,up=.60):
     R=bpy.context.scene.render;R.resolution_x=R.resolution_y=size;bpy.context.scene.cycles.samples=n;R.filepath=f;bpy.ops.render.render(write_still=True)
 def visible(k,own):
     all_=set(k.wear)|(own or set())
-    if own is not None and not getattr(k,'top',False):all_|={x for v in OWN.values() for x in v}-{'Neck','Paws','Ankles'}
+    if own is not None and not getattr(k,'top',False):all_|={x for v in OWN.values() for x in v}-{'Neck','Paws','Ankles','Upper arms' if k.solid else ''}
     if k.whole and own is not None:all_=set(k.lion)|{'Upper arms'}
     for n,o in k.body.items():o.hide_render=n not in all_
     for o in k.made:o.hide_render=own is not None
@@ -119,11 +119,13 @@ def main(what,name,like='porter'):
     wrong=[h for h in p.get('hides',[]) if h not in MAY[p['slot']]]
     if wrong:stop(', '.join(wrong)+' can not be hidden by '+p['slot']+'. The hotel allows: '+(', '.join(MAY[p['slot']]) or 'nothing'))
     k,A=dress(os.path.abspath(d),p,what!='pack');g=lambda n:os.path.abspath(os.path.join(raw,n+'.png'))
+    tris=sum(len(f.vertices)-2 for o in k.made[:getattr(k,'own',None)] for f in o.data.polygons)
     if what=='draft':
+        if tris>120000:print(f'HEAVY: {tris} triangles; 120000 is the most. A coarser form or flesh (fine=.011) and fewer small parts make it lighter')
         cam=light();visible(k,None);pose(k,A,'Idle',.1);r=[]
         for t in(0.4,4.4):shot(cam,t,g(f'd{t}'),620,20 if bpy.context.scene.cycles.device=='GPU' else 10);r.append((g(f'd{t}'),''))
         sheet([r],os.path.join(out,'draft.png'),620);keep(name,'outfit',p['name'],os.path.join(out,'draft.png'));print('LOOK AT',os.path.abspath(os.path.join(out,'draft.png')));return
-    tris=sum(len(f.vertices)-2 for o in k.made[:getattr(k,'own',None)] for f in o.data.polygons);bad=[]
+    bad=[]
     if tris>120000:bad.append(f'{tris} triangles; 120000 is the most. Use a coarser form (fine=.011) or fewer sides')
     if k.whole:
         q=[v.co for o in k.made for v in o.data.vertices];hi=max(v.z for v in q);lo=min(v.z for v in q);wide=max(abs(v.y) for v in q)
@@ -146,7 +148,9 @@ def main(what,name,like='porter'):
         if part>.05:bad.append(f'{n} comes through the cloth in {name2}. Put more room under it (out=) or hide {n} in outfit.json')
     if what=='show':
         cam=light();visible(k,None);rows=[[],[],[],[]]
-        pose(k,A,'Idle',.1)
+        pose(k,A,'Idle',.1);r=[]
+        for t in(0.4,4.4):shot(cam,t,g(f'd{t}'),620,20);r.append((g(f'd{t}'),''))
+        sheet([r],os.path.join(out,'draft.png'),620)
         for t in range(8):shot(cam,t,g(f'i{t}'),330,18);rows[0].append((g(f'i{t}'),'side %d'%t))
         for i,(n,at) in enumerate(POSES):pose(k,A,n,at);shot(cam,.6,g(f'p{i}'),330,18,.50 if n=='Sit' else .60);rows[1].append((g(f'p{i}'),n))
         pose(k,A,'Sit',.5);shot(cam,3.4,g('p8'),330,18,.50);rows[1].append((g('p8'),'Sit, behind'))
@@ -188,4 +192,4 @@ def main(what,name,like='porter'):
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
     if len(a) not in(2,3 if a[:1]==['new'] else 2) or a[0] not in('new','draft','show','pack') or not a[1].replace('-','').isalnum():stop(__doc__)
-    main(*a)
+    leave(lambda:main(*a))
