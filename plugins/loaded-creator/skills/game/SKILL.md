@@ -43,5 +43,6 @@ Take these pictures with `start/look.mjs` and open every one: the opening, ten s
 | On a phone: is anything under a thumb or cut off? | `cam.across` 7 to 9 there, keys at the sides. |
 | Could somebody win by standing still, or always do the same? | Then there is no game yet. Back to the twist. |
 | Did you play one whole round to won and one to lost? | Do it now. |
+| Did you press the main thing itself, on its top and at its foot, and fetch a second one? Does everything that looks like it work? | Accept presses near a thing and let people reach it from about 1.6 tiles. Whatever looks like the thing works like the thing. |
 
 Give yourself a mark from 1 to 10 for look and for fun, name the weakest thing, and repair that. Do it at least twice. Below 8 it is not finished, and you say so.
